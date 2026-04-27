@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS – Príprava na skúšku</title>
+<style>
+  :root {
+    --bg: #0f1115; --bg-2: #171a21; --bg-3: #1f232c;
+    --fg: #e6e8ed; --fg-muted: #9aa3b2;
+    --accent: #7dd3fc; --accent-2: #86efac;
+    --border: #2a2f3a;
+    --code-bg: #0b0d12; --code-fg: #fde68a;
+    --success: #22c55e; --warn: #fbbf24;
+  }
+  :root.light {
+    --bg: #fafafa; --bg-2: #ffffff; --bg-3: #f3f4f6;
+    --fg: #0f1115; --fg-muted: #4b5563;
+    --accent: #0284c7; --accent-2: #16a34a;
+    --border: #e5e7eb;
+    --code-bg: #f3f4f6; --code-fg: #b45309;
+    --success: #16a34a; --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.55; font-size: 15px; }
+  header { background: var(--bg-2); border-bottom: 1px solid var(--border); padding: 12px 20px; }
+  .top-row { display: flex; gap: 12px; align-items: center; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+  h1 .sub { color: var(--fg-muted); font-weight: 400; font-size: 13px; margin-left: 6px;}
+  .search { flex: 1; min-width: 200px; padding: 8px 12px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); font-size: 14px; outline: none; }
+  .search:focus { border-color: var(--accent); }
+  .btn { padding: 7px 12px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); cursor: pointer; font-size: 13px; white-space: nowrap; transition: all 0.15s; }
+  .btn:hover { border-color: var(--accent); }
+  .progress { font-size: 12px; color: var(--fg-muted); white-space: nowrap; }
+  .progress b { color: var(--accent-2); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+  .source { margin-bottom: 32px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-2); }
+  .source-header { padding: 16px 20px; background: var(--bg-3); cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; border-bottom: 1px solid transparent; transition: all 0.15s; }
+  .source.open .source-header { border-bottom-color: var(--border); }
+  .source-header:hover { background: var(--bg-2); }
+  .source-title { font-size: 20px; font-weight: 600; color: var(--accent); margin: 0; }
+  .source-title .count { font-size: 13px; color: var(--fg-muted); font-weight: 400; margin-left: 10px; }
+  .source-chevron { font-size: 20px; color: var(--fg-muted); transition: transform 0.2s; }
+  .source.open .source-chevron { transform: rotate(90deg); color: var(--accent); }
+  .source-body { display: none; padding: 20px; }
+  .source.open .source-body { display: block; }
+  section.category { margin-bottom: 32px; scroll-margin-top: 20px; }
+  section.category:last-child { margin-bottom: 0; }
+  section.category h2 { font-size: 18px; color: var(--accent); margin: 0 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+  article.qa { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; transition: border-color 0.15s; }
+  article.qa:hover { border-color: var(--fg-muted); }
+  article.qa.open { border-color: var(--accent); }
+  article.qa.known { opacity: 0.55; }
+  article.qa.known .q .num { background: var(--success); color: white; }
+  .q { padding: 10px 14px; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; user-select: none; }
+  .q .num { background: var(--bg-3); color: var(--fg-muted); font-weight: 600; min-width: 28px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; padding: 0 6px; }
+  .q h3 { margin: 2px 0; font-size: 14px; font-weight: 500; flex: 1; }
+  .q .chevron { color: var(--fg-muted); transition: transform 0.2s; flex-shrink: 0; }
+  article.qa.open .q .chevron { transform: rotate(90deg); color: var(--accent); }
+  .a { display: none; padding: 12px 14px 14px 56px; border-top: 1px solid var(--border); color: var(--fg); animation: slideDown 0.18s ease; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  article.qa.open .a { display: block; }
+  .a p { margin: 0 0 8px; } .a p:last-child { margin-bottom: 0; }
+  .a ul, .a ol { margin: 4px 0 8px; padding-left: 20px; }
+  .a li { margin-bottom: 3px; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code-bg); color: var(--code-fg); padding: 2px 6px; border-radius: 4px; font-size: 13px; border: 1px solid var(--border); }
+  .a pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin: 6px 0; overflow-x: auto; color: var(--code-fg); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+  .a .term { background: var(--bg-3); color: var(--accent); padding: 1px 5px; border-radius: 3px; font-weight: 500; }
+  .known-btn { margin-top: 10px; font-size: 12px; padding: 4px 10px; background: transparent; border: 1px solid var(--border); color: var(--fg-muted); border-radius: 6px; cursor: pointer; }
+  .known-btn:hover { color: var(--success); border-color: var(--success); }
+  article.qa.known .known-btn { color: var(--success); border-color: var(--success); }
+  .note { background: var(--bg-3); border-left: 3px solid var(--warn); padding: 6px 10px; margin: 6px 0; font-size: 13px; color: var(--fg-muted); border-radius: 0 4px 4px 0; }
+  .note b { color: var(--warn); }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: var(--fg-muted); font-size: 12px; padding: 20px; border-top: 1px solid var(--border); }
+  @media (max-width: 640px) { h1 { font-size: 16px; } h1 .sub { display: none; } .a { padding-left: 14px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <h1>SOS <span class="sub">– príprava na skúšku</span></h1>
+    <input type="search" class="search" id="search" placeholder="Hľadať v otázkach a odpovediach…">
+    <button class="btn" id="toggleAll">Odkryť všetko</button>
+    <button class="btn" id="toggleTheme">☀</button>
+    <span class="progress">Viem: <b id="knownCount">0</b>/<span id="totalCount">0</span></span>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ -->
+<!-- SEKCE 1: GOOGLE DOCS (PŮVODNÍ ZE ZADÁNÍ)                      -->
+<!-- ============================================================ -->
+<div class="source open" id="source-gdocs">
+<div class="source-header">
+  <h2 class="source-title">📄 Google Docs – študentské otázky <span class="count" id="count-gdocs"></span></h2>
+  <span class="source-chevron">›</span>
+</div>
+<div class="source-body">
+
+<section class="category" id="gd-cron">
+<h2>Spúšťacie skripty, CRON</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Jak zjistíte v jakém stavu je služba?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl status nazev-sluzby</code> — vypíše stav (active/inactive/failed), PID, uptime a posledních pár řádků logu.</p>
+<div class="note"><b>Termíny:</b> <span class="term">PID</span> = Process ID, číselný identifikátor procesu. <span class="term">uptime</span> = doba běhu služby.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Jak ověříte že se služba bude spouštět po startu?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl is-enabled nazev-sluzby</code> — vrátí <code>enabled</code> / <code>disabled</code> / <code>static</code>.</p>
+<div class="note"><b>Stavy:</b> <span class="term">enabled</span> = spustí se po startu. <span class="term">disabled</span> = nespustí. <span class="term">static</span> = nemá [Install], nelze enablovat.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Jak se řeší závislosti jednotek pro systemd?</h3><span class="chevron">›</span></div>
+<div class="a"><p>V sekci <code>[Unit]</code>: <code>Requires=</code> tvrdá, <code>Wants=</code> měkká, <code>After=</code> pořadí, <code>Before=</code> obrácené pořadí.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>K čemu se využívá složka <code>/etc/cron.daily</code> a složka <code>/etc/cron.d</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>/etc/cron.daily</code> — skripty se spouští 1× denně</li><li><code>/etc/cron.d</code> — adresář pro systémové crontab soubory. Každý soubor má řádky s určením pod kterým uživatelem úloha běží.</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Jaký je rozdíl mezi uživatelským a systémovým crontabem?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Uživatelský</b>: <code>crontab -e</code>, <code>/var/spool/cron/crontabs/</code>, bez pole uživatele.</li><li><b>Systémový</b>: <code>/etc/crontab</code>, <code>/etc/cron.d/*</code>, s polem uživatele.</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Jak zajistím že se skript spustí po startu?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>systemd unit s <code>WantedBy=multi-user.target</code> + <code>systemctl enable</code></li><li><code>@reboot /cesta/skript.sh</code> do crontabu</li><li><code>/etc/rc.local</code> (legacy)</li></ul>
+<div class="note"><b>Termín:</b> <span class="term">/etc/rc.local</span> = zastaralý skript spuštěný na konci bootu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Jaké možnosti Exec v jednotce máme a v čem se od sebe liší?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">Jednotka (unit)</span> = konfigurační soubor systemdu.</p>
+<ul><li><code>ExecStart=</code> hlavní příkaz</li><li><code>ExecStop=</code> při zastavení</li><li><code>ExecReload=</code> při reload</li><li><code>ExecStartPre/Post=</code> před/po ExecStart</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jaký je rozdíl mezi targetem <code>multi-user.target</code> a <code>graphical.target</code> v systemd?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">Target</span> = skupina jednotek definující stav systému.</p>
+<ul><li><code>multi-user.target</code> — textový režim bez GUI (runlevel 3)</li><li><code>graphical.target</code> — s GUI, zahrnuje multi-user (runlevel 5)</li></ul>
+<div class="note"><b>Termín:</b> <span class="term">runlevel</span> = starý způsob vyjádření stavu systému (0-6).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>K čemu se v příkazovém řádku používá znak <code>|</code> (tzv. pipe)?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Propojuje stdout jednoho příkazu se stdin dalšího.</p>
+<pre>ls -la | grep txt | wc -l</pre>
+<div class="note"><b>Termíny:</b> <span class="term">stdout</span> = standardní výstup. <span class="term">stdin</span> = standardní vstup.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Jak zajistíte, aby se služba spouštěla automaticky po zapnutí systému?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl enable nazev-sluzby</code> — vytvoří symlink na target. Kombinace <code>--now</code> pro okamžité spuštění.</p>
+<div class="note"><b>Termín:</b> <span class="term">symlink</span> = symbolický odkaz na jiný soubor.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Co je to cron (crontab) a jaký je jeho účel v systému?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">Cron</span> = démon pro plánované spouštění. <span class="term">Crontab</span> = tabulka úloh. Pro automatizaci: zálohy, rotace logů.</p>
+<div class="note"><b>Termín:</b> <span class="term">démon</span> = proces běžící dlouhodobě na pozadí.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>K čemu slouží složka <code>/etc/cron.daily</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Skripty se automaticky spouští 1× denně. Čas dán konfigurací cronu/anacronu.</p>
+<div class="note"><b>Termín:</b> <span class="term">anacron</span> = varianta cronu pro vypínané systémy (notebooky), dožene úlohy po zapnutí.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Přes jaký příkaz se upravují cronjoby, jak uživatelské, tak systémové?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Uživatelský</b>: <code>crontab -e</code>, <code>crontab -u jmeno -e</code> (root)</li><li><b>Systémový</b>: editace <code>/etc/crontab</code> nebo <code>/etc/cron.d/</code></li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>Kde se nachází logy z provedení cron úloh, pokud je chceme zkontrolovat?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>/var/log/syslog</code> (Debian) — <code>grep CRON</code>. Nebo <code>journalctl -u cron</code>.</p>
+<div class="note"><b>Termíny:</b> <span class="term">/var/log/syslog</span> = hlavní systémový log. <span class="term">journalctl</span> = čtení systemd logů.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">15</span><h3>K čemu slouží crontab?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Tabulka naplánovaných úloh. Formát: <code>min hod den měsíc den-v-týdnu příkaz</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">16</span><h3>Jak zjistím, kdy se má spustit nějaký cron úkol konkrétního uživatele?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>crontab -u uzivatel -l</code> — jen root.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">17</span><h3>Co je to relativní a absolutní cesta k souboru?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Absolutní</b> — od rootu, začíná <code>/</code>. Např. <code>/home/user/file.txt</code>.</li><li><b>Relativní</b> — z aktuálního adresáře. <code>./file.txt</code>, <code>../soubor.txt</code>.</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">18</span><h3>Jaký je rozdíl mezi typem služby Simple a Oneshot?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>simple</b> — proces běží dlouhodobě, typicky démoni.</li><li><b>oneshot</b> — proces udělá úkol a skončí (často s <code>RemainAfterExit=yes</code>).</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">19</span><h3>Jak nastavíte cronjob, který spouští skript ~/home/skritp.bash každý den v 19:30?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>30 19 * * * /home/user/skritp.bash</pre><p>Formát: <code>min hod den-měs měs den-týd příkaz</code>. <code>*</code> = každý.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">20</span><h3>Jaký je rozdíl mezi příkazem systemctl restart a systemctl reload u služby?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>restart</b> — úplně zastaví a znovu spustí (výpadek).</li><li><b>reload</b> — znovu načte konfiguraci bez ukončení (bez výpadku).</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">21</span><h3>Jak pomocí systemd vytvoříte službu, která spustí skript pouze jednou při startu systému?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>[Unit]
+Description=Můj startup skript
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/cesta/k/skriptu.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target</pre><p>Pak <code>systemctl enable nazev.service</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">22</span><h3>Kde se nachází vlastní unit soubory systemd?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>/etc/systemd/system/</code> — vlastní (nejvyšší priorita)</li><li><code>/lib/systemd/system/</code> — z balíčků</li></ul><p>Po změně: <code>systemctl daemon-reload</code>.</p>
+<div class="note"><b>Termín:</b> <span class="term">daemon-reload</span> = přečte znovu unit soubory. Po každé změně je nutné.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">23</span><h3>K čemu slouží RemainAfterExit v tvorbě jednotky a jaké je jeho využití?</h3><span class="chevron">›</span></div>
+<div class="a"><p>U <code>oneshot</code> řekne systemdu, aby službu považoval za aktivní i po skončení procesu. Pro skripty které nastaví stav (iptables, mount) a skončí.</p>
+<div class="note"><b>Termín:</b> <span class="term">iptables</span> = nástroj pro firewall v Linuxu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">24</span><h3>Jakým příkazem zobrazíte seznam všech cron úloh aktuálního uživatele?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>crontab -l</code></p></div></article>
+
+<article class="qa"><div class="q"><span class="num">25</span><h3>Co je řetězec @reboot a k čemu se používá?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Zkratka v crontabu — úloha se spustí jednou při startu systému.</p>
+<pre>@reboot /home/user/init.sh</pre><p>Další: <code>@hourly</code>, <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code>, <code>@yearly</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">26</span><h3>Co se vypíše: <code>ls /mnt &amp;&amp; echo A || echo B</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>Pokud <code>ls /mnt</code> uspěje → <b>A</b></li><li>Pokud selže → <b>B</b></li></ul><p><code>&amp;&amp;</code> spustí další jen při úspěchu, <code>||</code> jen při selhání.</p>
+<div class="note"><b>Termín:</b> <span class="term">/mnt</span> = standardní adresář pro dočasné mounty. Běžně existuje (prázdný) → <b>A</b>.</div></div></article>
+
+</section>
+
+<section class="category" id="gd-raid">
+<h2>Správa diskov, RAID</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Po restartu se RAID přejmenuje z md0 na md127, jak tento problém vyřešit pokud chci raid mountovat po startu?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>mdadm --detail --scan &gt;&gt; /etc/mdadm/mdadm.conf
+update-initramfs -u</pre><p>První příkaz zapíše definici pole. Druhý ji dostane do initramfs.</p>
+<div class="note"><b>Termíny:</b> <span class="term">initramfs</span> = dočasný root filesystem pro start kernelu. <span class="term">-u</span> = update.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Jak provedu kontrolu stavu softwarového RAID?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>cat /proc/mdstat</code></li><li><code>mdadm --detail /dev/md0</code></li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">mdadm</span> = správce SW RAIDu. <span class="term">/dev/md0</span> = první RAID pole.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Co je UUID a jak ho zjistím?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">UUID</span> = unikátní identifikátor oddílu, nezávislý na pořadí zařízení. Zjištění: <code>blkid</code>, <code>lsblk -f</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Vysvětlete pojem diskový oddíl, co je primární a rozšířený oddíl</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">Diskový oddíl</span> = logicky oddělená část disku.</p>
+<ul><li><b>Primární</b> — v MBR, max 4 na disk, bootovatelný</li><li><b>Rozšířený</b> — kontejner pro logické oddíly (obchází limit 4)</li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">MBR</span> = stará tabulka oddílů (max 4, 2 TB). <span class="term">GPT</span> = moderní (128 oddílů, bez limitu).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Jakým parametrem příkazu mount připojíme veškeré disky z konfigurace fstab?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>mount -a</code></p></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Jaký je hlavní rozdíl mezi RAID 5 a RAID 6, kvůli čemu má RAID 6 výhodu?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>RAID 5</b> — 1 parita, přežije 1 výpadek, min 3 disky</li><li><b>RAID 6</b> — 2 parity, přežije 2 výpadky současně, min 4 disky</li></ul><p><b>Výhoda 6</b>: rebuild u velkých disků trvá dny, RAID 5 neustojí druhý výpadek během rebuildu.</p>
+<div class="note"><b>Termíny:</b> <span class="term">parita</span> = XOR součet pro dopočet dat. <span class="term">rebuild</span> = dopočítávání po výměně disku.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Co můžeme zjistit z /proc/mdstat?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>Seznam aktivních polí</li><li>Typ RAIDu, disky</li><li>Stav (active/degraded/recovering)</li><li>Progress rebuildu s ETA</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jaký je rozdíl mezi RAID 1 a RAID 0+1?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>RAID 1</b> — mirror, data zrcadlena na 2+ disky</li><li><b>RAID 0+1</b> — stripe (rychlost) + mirror (redundance), min 4 disky</li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">stripe</span> = data rozdělena na více disků. <span class="term">mirror</span> = zápis na oba disky současně.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Co je to soubor /etc/fstab a k čemu slouží?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Tabulka souborových systémů k automatickému připojení při startu.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Co je to softwarový RAID a čím se liší od hardwarového RAIDU?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>SW</b> — realizován OS (mdadm), využívá CPU/RAM</li><li><b>HW</b> — dedikovaný řadič s vlastním CPU a cache</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Jakým příkazem připojím /dev/sda1 do adresáře /home/my_data?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>mount /dev/sda1 /home/my_data</pre><p>Trvale: záznam do <code>/etc/fstab</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Kdyby byl disk poškozený, jakým příkazem by se vyřadil z raidu a jakým pak přidal nový?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>mdadm /dev/md0 --fail /dev/sda1
+mdadm /dev/md0 --remove /dev/sda1
+mdadm /dev/md0 --add /dev/sdb1</pre></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Jaký je účel příkazu mkfs a kdy se používá?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Vytvoření souborového systému (formátování).</p>
+<pre>mkfs.ext4 /dev/sda1
+mkfs.xfs /dev/sdb1</pre>
+<div class="note"><b>Termíny:</b> <span class="term">souborový systém</span> = organizace dat na disku. <span class="term">ext4</span> = default v Debianu. <span class="term">xfs</span> = pro velké soubory.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>K čemu využíváme u RAIDu spare disk?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Záložní disk v pohotovosti (hot spare). Při selhání aktivního disku ho RAID automaticky nahradí a začne rebuild.</p>
+<div class="note"><b>Termín:</b> <span class="term">hot spare</span> = zapojený ale nečinný disk.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">15</span><h3>Jaký je rozdíl mezi primárním, rozšířeným a logickým oddílem?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Primární</b> — max 4 na MBR, bootovatelný</li><li><b>Rozšířený</b> — kontejner (1 z max 4)</li><li><b>Logický</b> — uvnitř rozšířeného, prakticky neomezeně</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">16</span><h3>Který příkaz nastaví disk jako vadný v RAID poli?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>mdadm /dev/md0 --fail /dev/sda1</code></p></div></article>
+
+<article class="qa"><div class="q"><span class="num">17</span><h3>Jaký je rozdíl mezi FAT a NTFS?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>FAT32</b> — jednoduchý, bez journalingu, max soubor 4 GB, bez oprávnění</li><li><b>NTFS</b> — journaling, ACL, šifrování, komprese</li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">journaling</span> = deník zápisů pro konzistenci při výpadku. <span class="term">ACL</span> = rozšířená oprávnění.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">18</span><h3>Jaké informace se nacházejí v MBR?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">MBR</span> = první sektor disku (512 B):</p>
+<ul><li>Bootloader (446 B)</li><li>Tabulka oddílů (64 B) — max 4</li><li>Magic number 0x55AA (2 B)</li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">bootloader</span> = program který zavede kernel (GRUB). <span class="term">BIOS</span> = firmware na desce.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">19</span><h3>Jaký filesystem používá Linux?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Default: <b>ext4</b>. Dále ext3/2, XFS, Btrfs, ZFS. Pro odkládací paměť <b>swap</b>.</p>
+<div class="note"><b>Termín:</b> <span class="term">swap</span> = odkládací prostor na disku když dochází RAM.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">20</span><h3>Co znamenají jednotlivé sloupce/parametry v /etc/fstab?</h3><span class="chevron">›</span></div>
+<div class="a"><ol><li><b>Zařízení</b> — UUID/LABEL/<code>/dev/…</code></li><li><b>Mount point</b></li><li><b>Typ FS</b></li><li><b>Volby</b> — defaults, ro, noexec, nofail</li><li><b>Dump</b> — 0/1</li><li><b>Pass</b> — fsck pořadí (0/1/2)</li></ol>
+<div class="note"><b>Termín:</b> <span class="term">fsck</span> = kontrola konzistence filesystemu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">21</span><h3>Jak zjistím, kolik místa je volného na disku?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>df -h</code> — volné na FS</li><li><code>du -sh /cesta</code> — velikost složky</li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">df</span> = disk free. <span class="term">du</span> = disk usage.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">22</span><h3>Je RAID ekvivalentní zálohám?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>NE.</b> Chrání před HW výpadkem, ne před smazáním, ransomwarem nebo chybou. Záloha musí být oddělená kopie, ideálně offline.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">23</span><h3>Odkud systém po restartu zjistí, z jakých fyzických disků má znovu složit softwarový RAID?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>Superbloky na discích (mdadm metadata)</li><li><code>/etc/mdadm/mdadm.conf</code> v initramfs</li></ul>
+<div class="note"><b>Termín:</b> <span class="term">superblok</span> = blok s metadaty o FS nebo RAIDu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">24</span><h3>Co se stane když smažeme soubor z RAID pole, přijdeme o něj trvale nebo ho RAID dokáže obnovit, proč?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Trvalá ztráta.</b> RAID zrcadlí operace, ne jen data. Smazání se projeví na všech discích.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">25</span><h3>Jaké výhody má softwarový RAID oproti hardwarovému a vice versa?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>SW</b>: zdarma, přenositelný, flexibilní.</p>
+<p><b>HW</b>: rychlejší, BBU/cache, transparentní, funguje před startem OS.</p>
+<div class="note"><b>Termín:</b> <span class="term">BBU</span> = baterka na řadiči pro dokončení zápisů při výpadku proudu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">26</span><h3>Jak ověřit správnost /etc/fstab?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>mount -a</code> před restartem. Nebo <code>findmnt --verify</code>.</p></div></article>
+
+</section>
+
+<section class="category" id="gd-users">
+<h2>Používatelia, skupiny, práva a KVÓTY</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Co je potřeba udělat pro zprovoznění diskových kvót?</h3><span class="chevron">›</span></div>
+<div class="a"><ol><li><code>apt install quota</code></li><li>V fstab volby <code>usrquota,grpquota</code></li><li><code>mount -o remount /mnt</code></li><li><code>quotacheck -cugm /mnt</code></li><li><code>quotaon -v /mnt</code></li></ol>
+<div class="note"><b>Termíny:</b> <span class="term">usrquota/grpquota</span> = volby fstab. <span class="term">quotacheck</span> = vytvoří soubory se stavem. <span class="term">quotaon</span> = zapne vynucování.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Jak zkontrolujete správnou funkci S bitu?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">SUID</span> = program běží s právy vlastníka (root), i když ho pouští uživatel.</p>
+<p><code>ls -l</code> — místo <code>x</code> vlastníka je <code>s</code>: <code>-rwsr-xr-x</code>.</p>
+<p>Test: <code>passwd</code> má SUID — uživatel si mění heslo v <code>/etc/shadow</code> (patří rootovi).</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>K čemu se používá T bit?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Na adresáři — soubor smí smazat jen vlastník (nebo root), i když ostatní mají <code>w</code>. Typicky <code>/tmp</code>. Zobrazení: <code>drwxrwxrwt</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Jaký je rozdíl mezi domovskou skupinou a skupinou definovanou v /etc/group?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Primární</b> — v <code>/etc/passwd</code> (GID). Vlastník nových souborů.</li><li><b>Doplňkové</b> — v <code>/etc/group</code>. Uživatel může mít více.</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Jak si zkontrolujete že uživatel má nastavené quoty?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>quota -u jmeno</code> — konkrétní uživatel</li><li><code>repquota -a</code> — všichni</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Kde jsou uložená hesla uživatelů</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>/etc/shadow</code> — hashovaně (SHA-512), čtení jen root.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Jak nastavíte expiraci hesla?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>chage -M 90 jmeno</code> — max 90 dní</li><li><code>chage -l jmeno</code> — výpis</li></ul>
+<div class="note"><b>Termín:</b> <span class="term">chage</span> = change age. -M max, -m min, -W warning, -l list.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jak zjistíme jakých skupin je uživatel součástí?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>groups jmeno</code></li><li><code>id jmeno</code> — UID, GID, skupiny</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Jaké dva typy kvót máme a jaký je mezi nimi zásadní rozdíl?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Blocks</b> — velikost dat</li><li><b>Inodes</b> — počet souborů</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Jak vytvořit uživatele, který si bude muset vytvořit heslo při prvním přihlášení?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>useradd -m jmeno
+passwd jmeno
+chage -d 0 jmeno</pre></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Co obsahuje /etc/shadow?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>Jméno uživatele</li><li>Hash hesla (nebo <code>!</code>/<code>*</code> pro zakázáno)</li><li>Datum poslední změny</li><li>Min/max/warn/inactive/expire dny</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Jaký je rozdíl mezi uživatelem root a běžným uživatelem?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Root</b> (UID 0) — superuser, neomezená práva.</p>
+<p><b>Běžný</b> — omezené UID, přístup k vlastním souborům.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Co je to UID a GID a jaký je jejich význam v systému?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><span class="term">UID</span> = User ID</li><li><span class="term">GID</span> = Group ID</li></ul><p>Systém používá čísla, jména jsou mapování přes <code>/etc/passwd</code> a <code>/etc/group</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>Jaký je význam souboru /etc/passwd?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Seznam uživatelů. Řádek: <code>jmeno:x:UID:GID:komentář:/home:/bin/bash</code>. <code>x</code> = heslo je v shadow.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">15</span><h3>Jaký příkaz použijete k nastavení maximální velikosti prostoru na disku pro konkrétního uživatele?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>setquota -u jmeno soft hard soft-inodes hard-inodes /mnt</pre><p>Nebo <code>edquota -u jmeno</code>.</p>
+<div class="note"><b>Termíny:</b> <span class="term">setquota</span> = neinteraktivní. <span class="term">edquota</span> = v editoru.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">16</span><h3>Co je disková kvóta a k čemu slouží?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Omezení množství prostoru nebo počtu souborů. Prevence zaplnění sdíleného disku.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">17</span><h3>Jak vytvořím nového uživatele a rovnou mu nastavit domovský adresář?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>useradd -m jmeno</code></li><li><code>useradd -m -d /cesta jmeno</code> — vlastní home</li><li><code>adduser jmeno</code> — Debian interaktivně</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">18</span><h3>Který příkaz použiju pro změnu kvót uživatele?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>edquota -u jmeno</code></li><li><code>setquota -u jmeno ...</code></li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">19</span><h3>K čemu se využívá soubor /etc/skel?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Šablona domovského adresáře. Při vytvoření uživatele se obsah zkopíruje. Typicky <code>.bashrc</code>, <code>.profile</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">20</span><h3>Jak přidat nového uživatele?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>adduser jmeno</code></li><li><code>useradd -m jmeno &amp;&amp; passwd jmeno</code></li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">21</span><h3>Jaký příkaz změní heslo uživateli?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>passwd</code> — své</li><li><code>passwd jmeno</code> — cizí (root)</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">22</span><h3>Jakým příkazem zjistíte, kdo je aktuálně přihlášený v systému včetně jejich přihlašovacích metod?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>who</code> — jméno, TTY, čas, odkud</li><li><code>w</code> — i s procesy</li></ul><p><code>pts/0</code> = SSH, <code>tty1</code> = konzole.</p>
+<div class="note"><b>Termíny:</b> <span class="term">tty</span> = terminál (tty1-6 virtuální konzole). <span class="term">pts</span> = pseudo terminál pro SSH.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">23</span><h3>Jaký je rozdíl mezi „tvrdým" (hard) a „měkkým" (soft) limitem u diskových kvót?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Soft</b> — lze překročit do <span class="term">grace period</span> (7 dní)</li><li><b>Hard</b> — absolutní strop</li></ul>
+<div class="note"><b>Termín:</b> <span class="term">grace period</span> = doba tolerance po překročení soft limitu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">24</span><h3>Jak přidat existujícího uživatele do doplňkové skupiny?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>usermod -aG skupina jmeno</pre>
+<div class="note"><b>Pozor na <code>-a</code>!</b> Bez něj se nahradí všechny doplňkové skupiny.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">25</span><h3>Jak zajistím, že po smazání uživatele se smaže i jeho domovský adresář?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>userdel -r jmeno</code></p></div></article>
+
+<article class="qa"><div class="q"><span class="num">26</span><h3>Jaký je rozdíl a co jsou inode a blocks v kvótách, proč nestačí jedna možnost?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Blocks</b> — velikost dat</li><li><b>Inodes</b> — počet souborů</li></ul><p>Bez obou lze zneužít: miliony prázdných souborů (inodes) nebo pár obřích (bloky).</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">27</span><h3>Jakým příkazem změníte vlastníka souboru?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>chown novy soubor</code></li><li><code>chown vlastnik:skupina soubor</code></li><li><code>chown -R u:s /cesta</code></li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">28</span><h3>Jak zobrazit práva k souboru?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>ls -l soubor</code> — např. <code>-rwxr-xr--</code>: typ, vlastník, skupina, ostatní.</p></div></article>
+
+</section>
+
+<section class="category" id="gd-firewall">
+<h2>Firewall, NAT, konfigurace sítě</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Jaké informace obsahuje hlavička paketu?</h3><span class="chevron">›</span></div>
+<div class="a"><p>IP: verze, zdrojová/cílová IP, protokol (TCP/UDP/ICMP), TTL, checksum.</p>
+<p>TCP/UDP: porty, sekvenční čísla, flagy (SYN/ACK/FIN).</p>
+<div class="note"><b>Termíny:</b> <span class="term">paket</span> = jednotka přenosu. <span class="term">TCP</span> = spolehlivý. <span class="term">UDP</span> = rychlý bez spojení. <span class="term">ICMP</span> = řídicí (ping). <span class="term">TTL</span> = počet routerů než zahodit. <span class="term">port</span> = ID služby.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Jaký je standardní konfigurační soubor pro nastavení síťových interface v OS Debian?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>/etc/network/interfaces</code>, případně <code>/etc/network/interfaces.d/</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Jaké parametry lze použít pro popis paketu v iptables?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>-s/-d IP</code></li><li><code>-p tcp|udp|icmp</code></li><li><code>--sport/--dport PORT</code></li><li><code>-i/-o rozhraní</code></li><li><code>-m state --state ...</code></li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">iptables</span> = firewall v Linuxu. <span class="term">rozhraní</span> = síťová karta.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Jaký je rozdíl mezi DROP a REJECT?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>DROP</b> — tiše zahodí</li><li><b>REJECT</b> — zamítne + pošle ICMP</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Co znamená MASQUERADE u překladu síťových adres?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Speciální SNAT s dynamickou zdrojovou IP podle rozhraní. Pro DHCP/měnící se IP.</p>
+<div class="note"><b>Termíny:</b> <span class="term">SNAT</span> = Source NAT. <span class="term">DHCP</span> = dynamické přidělování IP.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Jak si vypíšu aktuální pravidla v tabulce filter?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>iptables -L -v -n</code>. <code>-L</code> list, <code>-v</code> verbose, <code>-n</code> bez DNS.</p>
+<div class="note"><b>Termín:</b> <span class="term">tabulka filter</span> = výchozí v iptables (INPUT/OUTPUT/FORWARD).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Co je nutné pro správné forwardování zpráv?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>IP forwarding: <code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code></li><li>V iptables povolit FORWARD</li></ul>
+<div class="note"><b>Termín:</b> <span class="term">IP forwarding</span> = předávání paketů mezi rozhraními.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>K čemu slouží NAT?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">NAT</span> = překlad síťových adres. Sdílení veřejné IP, skrytí topologie, port forwarding.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Který port používá: HTTP, HTTPS, DNS, SSH, SMTP, TELNET?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>HTTP 80, HTTPS 443</li><li>DNS 53 (UDP i TCP)</li><li>SSH 22</li><li>SMTP 25</li><li>TELNET 23</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Proč bychom vždy měli povolovat rozhraní loopbacku jak pro INPUT tak i OUTPUT?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Lokální služby (DB, DNS cache) komunikují přes <code>127.0.0.1</code>. Blokování je rozbije.</p>
+<pre>iptables -A INPUT -i lo -j ACCEPT
+iptables -A OUTPUT -o lo -j ACCEPT</pre>
+<div class="note"><b>Termín:</b> <span class="term">loopback (lo)</span> = virtuální rozhraní 127.0.0.1.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>K čemu slouží POSTROUTING?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Chain v tabulce nat — paket těsně před odesláním. Pro SNAT/MASQUERADE.</p>
+<pre>iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE</pre>
+<div class="note"><b>Termíny:</b> <span class="term">chain</span> = seznam pravidel. <span class="term">tabulka nat</span> = pro NAT (PREROUTING/POSTROUTING).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Co je účelem firewallu v systému?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Kontrola síťového provozu — povolení nebo zákaz paketů podle pravidel.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Jak můžeme ručně požádat o IP adresu z DHCP serveru pro konkrétní síťové rozhraní?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>dhclient eth0</code> — získat</li><li><code>dhclient -r eth0</code> — release</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>Který soubor musím upravit, když chci perzistentně nastavit IP adresu k nějakému rozhraní?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>auto eth0
+iface eth0 inet static
+  address 192.168.1.10
+  netmask 255.255.255.0
+  gateway 192.168.1.1</pre>
+<div class="note"><b>Termíny:</b> <span class="term">netmask</span> = maska podsítě. <span class="term">gateway</span> = výchozí brána.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">15</span><h3>Jaký je rozdíl mezi Telnet a SSH?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Telnet</b> (23) — nešifrovaný, zastaralý</li><li><b>SSH</b> (22) — šifrovaný, klíčová autentizace</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">16</span><h3>Který soubor musíme upravit pro změnu nastavení síťového rozhraní?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>/etc/network/interfaces</code>. Po změně <code>systemctl restart networking</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">17</span><h3>Co je to DNS?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Systém pro překlad doménových jmen na IP. <code>google.com → 142.250.190.78</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">18</span><h3>Co dělá příkaz auto před síťovým rozhraním v konfiguračním souboru interfaces?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Automaticky aktivuje rozhraní při startu. Bez něj jen ručně.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">19</span><h3>Jaký je rozdíl mezi 'default-deny' a 'default-allow' přístupem v firewallu a který je bezpečnější?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Default-deny</b> (whitelist) — bezpečnější</li><li><b>Default-allow</b> (blacklist) — vše povoleno</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">20</span><h3>Jaký je rozdíl mezi příkazem ACCEPT a DROP v pravidlech iptables?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>ACCEPT</b> — pustí</li><li><b>DROP</b> — zahodí</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">21</span><h3>V jakých situacích je lepší použít DROP a kdy REJECT pro zamítnutí paketu?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>DROP</b> — veřejné rozhraní (obrana proti skenování)</li><li><b>REJECT</b> — vnitřní sítě (rychlá odezva)</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">22</span><h3>Jak dočasně zapnout IP forwarding?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code> nebo <code>sysctl -w net.ipv4.ip_forward=1</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">23</span><h3>Jaké dva stavy spojení musíme povolit v iptables, aby se nám vracely odpovědi na náš vlastní odchozí provoz?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>ESTABLISHED</b> + <b>RELATED</b>.</p>
+<pre>iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT</pre>
+<div class="note"><b>Termín:</b> <span class="term">conntrack</span> = sledování stavů spojení v kernelu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">24</span><h3>Jaký je rozdíl mezi SNAT a DNAT?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>SNAT</b> — přepisuje zdroj (LAN → veřejná IP)</li><li><b>DNAT</b> — přepisuje cíl (port forwarding)</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">25</span><h3>Jaký je rozdíl mezi MASQUERADE a SNAT?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>SNAT</b> — fixní IP</li><li><b>MASQUERADE</b> — dynamická IP rozhraní</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">26</span><h3>Jak změnit defaultní politiku bez parametru -P?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Catch-all pravidlo na konec:</p>
+<pre>iptables -A INPUT -j DROP</pre></div></article>
+
+<article class="qa"><div class="q"><span class="num">27</span><h3>Jaký je rozdíl mezi statickou a dynamickou IP adresou?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><b>Statická</b> — ručně, servery</li><li><b>Dynamická</b> — DHCP, klienti</li></ul></div></article>
+
+</section>
+
+<section class="category" id="gd-services">
+<h2>Služby OS GNU Linux / Debian</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Jak zkontroluji, jaké moduly aktuálně používá server Apache2?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>apache2ctl -M</code></li><li><code>a2query -m</code></li></ul>
+<div class="note"><b>Termíny:</b> <span class="term">Apache modul</span> = rozšíření (PHP, SSL, userdir). <span class="term">a2enmod/a2dismod</span> = zapnout/vypnout.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Co je zapotřebí udělat, aby server Apache2 povolil provoz HTTPS?</h3><span class="chevron">›</span></div>
+<div class="a"><ol><li><code>a2enmod ssl</code></li><li>Certifikát (Let's Encrypt/certbot)</li><li>Nastavit SSLEngine on, SSLCertificateFile, SSLCertificateKeyFile</li><li><code>a2ensite default-ssl</code></li><li>Restart Apache</li></ol>
+<div class="note"><b>Termíny:</b> <span class="term">SSL/TLS</span> = šifrování. <span class="term">certifikát</span> = veřejný klíč + podpis CA. <span class="term">self-signed</span> = podepsaný sám sebou. <span class="term">virtual host</span> = konfigurace jedné domény.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Jak je zabezpečen systém sdílení souborů NFS?</h3><span class="chevron">›</span></div>
+<div class="a"><p>NFSv3 slabé (IP, UID/GID mapping). Doporučené: NFSv4 + Kerberos, firewall, <code>root_squash</code>.</p>
+<div class="note"><b>Termíny:</b> <span class="term">NFS</span> = Network File System. <span class="term">/etc/exports</span> = seznam sdíleného. <span class="term">Kerberos</span> = autentizace tikety. <span class="term">root_squash</span> = root klient → anonymní.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Jak se provádí kontrola, které složky jsou exportovány prostřednictvím NFS?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>exportfs -v</code> — lokálně</li><li><code>showmount -e host</code> — vzdáleně</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Co je to package manager (správce balíků) v Linux prostředí a jaký package manager využívá náš server (Debian)?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Nástroj pro instalaci/aktualizaci balíčků. Debian: <code>dpkg</code> (nízký) + <code>apt</code> (řeší závislosti).</p>
+<div class="note"><b>Termíny:</b> <span class="term">.deb</span> = balíček. <span class="term">závislost</span> = jiný balíček. <span class="term">repozitář</span> = server s balíčky.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Co musím vše udělat, abych zprovoznil MediaWiki?</h3><span class="chevron">›</span></div>
+<div class="a"><ol><li>LAMP: <code>apt install apache2 mariadb-server php libapache2-mod-php</code></li><li>PHP moduly (mysql, xml, mbstring, intl, curl, apcu)</li><li>Vytvořit DB v MariaDB</li><li>Stáhnout MediaWiki do <code>/var/www/html/mediawiki</code></li><li>Projít instalátor</li><li>Uložit <code>LocalSettings.php</code></li></ol>
+<div class="note"><b>Termíny:</b> <span class="term">MediaWiki</span> = SW Wikipedia. <span class="term">MariaDB</span> = fork MySQL.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Co je to LAMP server?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>L</b>inux + <b>A</b>pache + <b>M</b>ySQL/MariaDB + <b>P</b>HP.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Kdo nebo co je to CA (Certifikovaná autorita) a k čemu slouží?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Certifikační autorita — důvěryhodný subjekt vydávající digitální certifikáty. Let's Encrypt, DigiCert.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Proč se ISC DHCP Server nespustí hned po instalaci?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li>Prázdné <code>/etc/dhcp/dhcpd.conf</code></li><li>Nespecifikované rozhraní v <code>/etc/default/isc-dhcp-server</code></li></ul>
+<div class="note"><b>Termín:</b> <span class="term">subnet</span> = definice podsítě.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Co musím vše udělat, abych zprovoznil PHP?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>apt install php libapache2-mod-php
+systemctl restart apache2</pre><p>Ověření: <code>&lt;?php phpinfo(); ?&gt;</code> v <code>/var/www/html/info.php</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Jaký efekt má instalace modulu userdir na webovém serveru Apache2?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Uživatelé publikují web z <code>~/public_html</code>, dostupný jako <code>http://server/~user/</code>.</p><p><code>a2enmod userdir</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Jak je možné otestovat, že v konfiguraci ISC DHCP Serveru není žádná chyba?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>dhcpd -t -cf /etc/dhcp/dhcpd.conf</code> — syntaktická kontrola.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Jaký příkaz použiju k restartování Apache2?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>systemctl restart apache2</code></li><li><code>systemctl reload apache2</code> — bez výpadku</li></ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>K čemu se používá LAMP a jaké jsou jeho hlavní výhody?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Open-source, obrovská komunita, modulární, odladěné. Pro WordPress, MediaWiki, Nextcloud.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">15</span><h3>Co znamená zkratka LAMP?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Linux + Apache + MySQL/MariaDB + PHP.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">16</span><h3>Jaký soubor musím editovat pokud chci editovat konfiguraci apache mod_php?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>/etc/apache2/mods-available/php*.conf</code> — Apache modul</li><li><code>/etc/php/&lt;verze&gt;/apache2/php.ini</code> — PHP konfig</li></ul>
+<div class="note"><b>Termín:</b> <span class="term">php.ini</span> = hlavní PHP konfig (memory_limit, upload).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">17</span><h3>Jakým příkazem nainstaluji nový balíček v Debianu?</h3><span class="chevron">›</span></div>
+<div class="a"><pre>apt update
+apt install balicek</pre></div></article>
+
+<article class="qa"><div class="q"><span class="num">18</span><h3>Jak aktivuji nový virtual host v Apache2?</h3><span class="chevron">›</span></div>
+<div class="a"><ol><li>Vytvořit <code>/etc/apache2/sites-available/site.conf</code></li><li><code>a2ensite site.conf</code></li><li><code>systemctl reload apache2</code></li></ol>
+<div class="note"><b>Termíny:</b> <span class="term">sites-available</span> = všechny vhosty. <span class="term">sites-enabled</span> = aktivní (symlinky).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">19</span><h3>Jak zobrazit error log v Apache2?</h3><span class="chevron">›</span></div>
+<div class="a"><ul><li><code>tail -f /var/log/apache2/error.log</code></li><li><code>journalctl -u apache2</code></li></ul>
+<div class="note"><b>Termín:</b> <span class="term">tail -f</span> = live sledování nových řádků.</div></div></article>
+
+</section>
+
+</div>
+</div>
+<!-- /SEKCE 1 -->
+
+<!-- ============================================================ -->
+<!-- SEKCE 2: SOSQ GENERÁTOR (všechny otázky ze sos-otazky.txt)    -->
+<!-- ============================================================ -->
+<div class="source open" id="source-sosq">
+<div class="source-header">
+  <h2 class="source-title">🎲 Sosq generátor – všechny otázky <span class="count" id="count-sosq"></span></h2>
+  <span class="source-chevron">›</span>
+</div>
+<div class="source-body">
+
+<section class="category" id="sq-firewall">
+<h2>Firewall, NAT, konfigurace sítě</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Co je to defaultní politika?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Výchozí akce</b> řetězce v iptables — co se stane s paketem, pokud na něj nesedne žádné pravidlo.</p>
+<p>Nastavuje se parametrem <code>-P</code>:</p>
+<pre>iptables -P INPUT DROP
+iptables -P OUTPUT ACCEPT</pre>
+<ul><li><b>Default DROP</b> (whitelist) — bezpečnější</li><li><b>Default ACCEPT</b> (blacklist) — vše povoleno</li></ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">-P</span> = policy, nastavuje výchozí akci řetězce.</li>
+<li><span class="term">řetězec (chain)</span> = INPUT (příchozí), OUTPUT (odchozí), FORWARD (průchozí).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Co znamená MASQUERADE u překladu síťových adres?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Speciální typ <b>SNAT</b>, kde se zdrojová adresa přepíše na IP výstupního rozhraní — <b>dynamicky</b>. Ideální pro rozhraní s měnící se IP (DHCP).</p>
+<div class="note"><b>Termíny:</b> <span class="term">SNAT</span> = Source NAT. <span class="term">DHCP</span> = dynamické přidělování IP.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Defunujte základní vlastnosti paketu, které ho definují ve firewalu</h3><span class="chevron">›</span></div>
+<div class="a"><p>Paket firewall identifikuje podle těchto atributů:</p>
+<ul>
+<li><b>Zdrojová a cílová IP adresa</b></li>
+<li><b>Protokol</b> — TCP / UDP / ICMP</li>
+<li><b>Zdrojový a cílový port</b> (u TCP/UDP)</li>
+<li><b>Rozhraní</b> — přes které paket vstoupil (<code>-i</code>) nebo vystoupí (<code>-o</code>)</li>
+<li><b>Stav spojení</b> — NEW, ESTABLISHED, RELATED, INVALID</li>
+<li><b>TCP flagy</b> (SYN, ACK, FIN…) — u TCP paketů</li>
+</ul>
+<p>Podle kombinace těchto vlastností firewall rozhoduje o akci (ACCEPT/DROP/REJECT).</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">-i / -o</span> = vstupní / výstupní rozhraní (síťová karta).</li>
+<li><span class="term">NEW</span> = nové spojení, <span class="term">ESTABLISHED</span> = již navázané, <span class="term">RELATED</span> = související.</li>
+<li><span class="term">SYN/ACK/FIN</span> = TCP flagy pro navázání / potvrzení / ukončení spojení.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Jak je možné vypsat aktuální pravidla firewalu</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>iptables -L -v -n</code></p>
+<ul><li><code>-L</code> list</li><li><code>-v</code> verbose (čítače paketů)</li><li><code>-n</code> numerické IP/porty (bez DNS)</li></ul>
+<p>Pro konkrétní tabulku: <code>iptables -t nat -L -v -n</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">-L</span> = list (vypsat pravidla).</li>
+<li><span class="term">-v</span> = verbose (počty paketů/bajtů).</li>
+<li><span class="term">-n</span> = numeric (IP a porty číselně, bez DNS překladu).</li>
+<li><span class="term">-t nat</span> = pracuj s tabulkou nat místo výchozí filter.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Jak změnit defaultní politiku bez parametru <code>-P</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Přidat <b>catch-all pravidlo na konec řetězce</b>:</p>
+<pre>iptables -A INPUT -j DROP</pre>
+<p>Všechno co neprošlo předchozími ACCEPT pravidly se zachytí. Rozdíl: catch-all jde vypsat a smazat, policy je „poslední instance".</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">-A</span> = append, přidá pravidlo na konec řetězce.</li>
+<li><span class="term">-j</span> = jump, akce (ACCEPT/DROP/REJECT).</li>
+<li><span class="term">catch-all</span> = pravidlo bez filtrů, chytí vše co předchozí nepustila.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Jak si vypíšu aktuální pravidla v tabulce filter?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>iptables -L -v -n</code> (filter je výchozí).</p>
+<div class="note"><b>Termín:</b> <span class="term">tabulka filter</span> = výchozí tabulka iptables. Obsahuje INPUT/OUTPUT/FORWARD.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Jaké informace obsahuje hlavička paketu?</h3><span class="chevron">›</span></div>
+<div class="a"><p>IP hlavička: zdrojová/cílová IP, protokol, TTL, checksum, délka.</p>
+<p>TCP/UDP: zdrojový/cílový port, sekvenční čísla (TCP), flagy (SYN/ACK/FIN).</p>
+<div class="note"><b>Termíny:</b> <span class="term">TTL</span> = Time To Live, počet routerů. <span class="term">checksum</span> = kontrolní součet.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jaké parametry lze použít pro popis paketu v iptables?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>-s IP</code> zdrojová, <code>-d IP</code> cílová</li>
+<li><code>-p tcp|udp|icmp</code> protokol</li>
+<li><code>--sport PORT</code> / <code>--dport PORT</code></li>
+<li><code>-i eth0</code> / <code>-o eth0</code> rozhraní</li>
+<li><code>-m state --state ESTABLISHED,RELATED</code> stav</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">-s / -d</span> = source / destination IP.</li>
+<li><span class="term">-p</span> = protocol (tcp, udp, icmp).</li>
+<li><span class="term">--sport / --dport</span> = zdrojový / cílový port.</li>
+<li><span class="term">-i / -o</span> = vstupní / výstupní rozhraní.</li>
+<li><span class="term">-m state</span> = match modul pro sledování stavu spojení.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Jaký je rozdíl mezi DROP a REJECT</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><b>DROP</b> — paket tiše zahodí, odesílatel čeká na timeout</li>
+<li><b>REJECT</b> — zamítne + pošle ICMP odpověď (port unreachable)</li>
+</ul>
+<div class="note"><b>Termín:</b> <span class="term">ICMP</span> = řídicí protokol sítě (ping, chybové hlášky). REJECT pošle ICMP zprávu odesílateli.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Jaký je standardní konfigurační soubor pro nastavení síťových interface v OS Debian</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>/etc/network/interfaces</code> (+ případně <code>/etc/network/interfaces.d/</code>).</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Který parametr v hlavičcce paketu změní služba SNAT</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Zdrojovou IP adresu</b> (<code>source IP</code>).</p>
+<p>SNAT přepíše zdrojovou IP z privátní na veřejnou IP routeru. Odpověď přijde na veřejnou, router přes conntrack ví komu ji v LAN doručit.</p>
+<p>Dodatečně často mění i <b>zdrojový port</b> (port translation).</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">SNAT</span> = Source NAT, přepis zdrojové adresy v tabulce nat/POSTROUTING.</li>
+<li><span class="term">conntrack</span> = sledování spojení v kernelu — pamatuje si kdo kam poslal, aby odpovědi doručil správně.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Na co je třeba si dát pozor po zadání příkazu "iptables -F"</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>iptables -F</code> (flush) <b>vymaže pravidla</b>, ale <b>nezmění default policy</b>!</p>
+<p>Scénář: pokud máš <code>-P INPUT DROP</code> a pravidla povolují SSH — po flush pravidla zmizí, policy zůstane DROP → <b>okamžitě přijdeš o SSH přístup</b>.</p>
+<p>Bezpečně: před flush nastav <code>-P INPUT ACCEPT</code>, nebo použij cron co automaticky obnoví pravidla.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">-F</span> = flush, vymaže všechna pravidla z řetězců.</li>
+<li><span class="term">-P</span> = policy, výchozí akce — flush ji nezmění!</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Stručně popište co je NAT</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">NAT</span> (Network Address Translation) = překlad síťových adres. Umožňuje:</p>
+<ul>
+<li>Sdílení jedné veřejné IP více zařízeními v LAN</li>
+<li>Skrytí vnitřní topologie</li>
+<li>Port forwarding (DNAT)</li>
+</ul>
+<p>Řeší nedostatek IPv4 adres.</p></div></article>
+
+</section>
+
+<section class="category" id="sq-services">
+<h2>Služby OS GNU Linux / Debian</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Co je potřeba upravit pro nejjednodušší funkční konfigurací ISC DHCP serveru?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Dva soubory:</p>
+<ol>
+<li><b><code>/etc/default/isc-dhcp-server</code></b> — nastavit rozhraní: <code>INTERFACESv4="eth0"</code></li>
+<li><b><code>/etc/dhcp/dhcpd.conf</code></b> — definovat subnet:
+<pre>subnet 192.168.1.0 netmask 255.255.255.0 {
+  range 192.168.1.100 192.168.1.200;
+  option routers 192.168.1.1;
+  option domain-name-servers 8.8.8.8;
+}</pre></li>
+</ol>
+<p>Pak <code>systemctl restart isc-dhcp-server</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">INTERFACESv4</span> = na kterém síťovém rozhraní DHCP server poslouchá.</li>
+<li><span class="term">subnet</span> = definice podsítě.</li>
+<li><span class="term">range</span> = rozsah IP adres k přidělení.</li>
+<li><span class="term">option routers</span> = výchozí brána pro klienty.</li>
+<li><span class="term">option domain-name-servers</span> = DNS server pro klienty.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Co je zapotřebí nastavit na klientské a serverové straně pro sdílení souborů prostřednictvím protokolu NFS</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Server:</b></p>
+<ol>
+<li>Instalace <code>nfs-kernel-server</code></li>
+<li>V <code>/etc/exports</code>: <code>/srv/data 192.168.1.0/24(rw,sync,no_subtree_check)</code></li>
+<li><code>exportfs -ra</code> + spustit službu</li>
+</ol>
+<p><b>Klient:</b></p>
+<ol>
+<li>Instalace <code>nfs-common</code></li>
+<li><code>mount -t nfs server:/srv/data /mnt/data</code></li>
+<li>Pro trvalé připojení do <code>/etc/fstab</code></li>
+</ol>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">nfs-kernel-server</span> = balíček NFS serveru.</li>
+<li><span class="term">/etc/exports</span> = seznam sdílených složek (co, komu, s jakými právy).</li>
+<li><span class="term">rw</span> = čtení i zápis. <span class="term">sync</span> = zápis potvrzen až na disku.</li>
+<li><span class="term">exportfs -ra</span> = <code>-r</code> re-export, <code>-a</code> all — znovu načte /etc/exports.</li>
+<li><span class="term">nfs-common</span> = balíček NFS klienta.</li>
+<li><span class="term">mount -t nfs</span> = <code>-t</code> typ filesystemu (nfs).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Co je zapotřebí udělat, aby server Apache2 povolil provoz HTTPs</h3><span class="chevron">›</span></div>
+<div class="a"><ol>
+<li><code>a2enmod ssl</code></li>
+<li>Získat certifikát (Let's Encrypt)</li>
+<li>Nastavit SSLEngine on, SSLCertificateFile, SSLCertificateKeyFile</li>
+<li><code>a2ensite default-ssl</code></li>
+<li>Restart Apache</li>
+</ol>
+<div class="note"><b>Termíny:</b> <span class="term">SSL/TLS</span> = šifrování. <span class="term">certifikát</span> = veřejný klíč + podpis CA.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Co znamená LAMP</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>L</b>inux + <b>A</b>pache + <b>M</b>ySQL/MariaDB + <b>P</b>HP. Standardní stack pro hostování dynamických webů.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Co znamená u DHCP serveru autoritativní režim?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Direktiva <code>authoritative;</code> v <code>dhcpd.conf</code> říká serveru, že je <b>hlavní DHCP</b> v síti.</p>
+<p>Prakticky: když klient pošle žádost o obnovení IP, kterou server nezná (např. z jiné sítě), <b>autoritativní server pošle DHCPNAK</b> — nutí klienta požádat o novou IP.</p>
+<p>Bez autoritativního režimu by se server mlčky ignoroval a klient by používal nevalidní IP.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">authoritative</span> = direktiva v dhcpd.conf.</li>
+<li><span class="term">DHCPNAK</span> = zamítavá odpověď serveru — nutí klienta požádat o novou IP.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Detailněji popište architekturu konfigurace webového serveru Apache2</h3><span class="chevron">›</span></div>
+<div class="a"><p>Apache na Debianu má <b>modulární konfiguraci</b>:</p>
+<ul>
+<li><code>/etc/apache2/apache2.conf</code> — hlavní soubor</li>
+<li><code>mods-available/</code> + <code>mods-enabled/</code> — moduly (a2enmod)</li>
+<li><code>sites-available/</code> + <code>sites-enabled/</code> — virtual hosty (a2ensite)</li>
+<li><code>conf-available/</code> + <code>conf-enabled/</code> — fragmenty (a2enconf)</li>
+<li><code>ports.conf</code> — porty</li>
+<li><code>envvars</code> — proměnné prostředí</li>
+</ul>
+<p>Vzor <code>available</code>/<code>enabled</code> se symlinky umožňuje snadné zapínání/vypínání.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">mods-available / mods-enabled</span> = dostupné / aktivní moduly.</li>
+<li><span class="term">sites-available / sites-enabled</span> = definované / aktivní weby (virtual hosty).</li>
+<li><span class="term">symlink</span> = symbolický odkaz. Aktivace = vytvoření symlinku, deaktivace = smazání.</li>
+<li><span class="term">ports.conf</span> = na kterých portech Apache poslouchá (80, 443).</li>
+<li><span class="term">envvars</span> = proměnné prostředí (user pod kterým Apache běží apod.).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Jak je možné otestovat, že v konfiguraci ISC DHCP Serveru není žádná chyba</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>dhcpd -t -cf /etc/dhcp/dhcpd.conf</code> — syntaktická kontrola bez spuštění.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">dhcpd</span> = DHCP démon (server).</li>
+<li><span class="term">-t</span> = test (kontrola syntaxe).</li>
+<li><span class="term">-cf</span> = config file (cesta ke konfiguračnímu souboru).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jak je zabezpečen systém sdílení souborů NFS?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Základně slabě. NFSv3 spoléhá na IP klienta a UID/GID mapování bez ověření.</p>
+<p>Doporučené: <b>NFSv4 s Kerberos</b> (<code>sec=krb5</code>), firewall, omezení v exports, <code>root_squash</code>.</p>
+<div class="note"><b>Termíny:</b> <span class="term">Kerberos</span> = autentizace přes tikety. <span class="term">root_squash</span> = root klient dostane anonymní práva.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Jak se provádí kontrola, které složky jsou exportovány prostřednictvím NFS</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>exportfs -v</code> — lokálně</li>
+<li><code>showmount -e [host]</code> — i vzdáleně</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">exportfs</span> = správa NFS exportů. <code>-v</code> = verbose.</li>
+<li><span class="term">showmount</span> = zobrazí co server sdílí. <code>-e</code> = exports.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Jak zkontroluji, jaké moduly aktuálně používá server Apache2</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>apache2ctl -M</code> — načtené moduly</li>
+<li><code>a2query -m</code> — povolené moduly</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">apache2ctl -M</span> = vypíše aktuálně načtené moduly. <code>-M</code> = modules.</li>
+<li><span class="term">a2query -m</span> = dotaz na povolené moduly v Debian konfiguraci.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Jaký efekt má instalace modulu userdir na webovém serveru Apache2</h3><span class="chevron">›</span></div>
+<div class="a"><p>Uživatelé publikují web z <code>~/public_html</code>, dostupný jako <code>http://server/~user/</code>.</p>
+<p>Aktivace: <code>a2enmod userdir</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">~/public_html</span> = složka v domovském adresáři uživatele pro webový obsah.</li>
+<li><span class="term">~user</span> v URL = Apache konvence pro odkaz na home uživatele.</li>
+<li><span class="term">a2enmod</span> = enable module (zapne modul v Apache).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Které sady systémových utilit se používají pro konfiguraci webového serveru apache2 a co tyto utility v systému dělají. Uveďte příklad</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><b><code>a2enmod</code> / <code>a2dismod</code></b> — zapnout/vypnout modul</li>
+<li><b><code>a2ensite</code> / <code>a2dissite</code></b> — zapnout/vypnout vhost</li>
+<li><b><code>a2enconf</code> / <code>a2disconf</code></b> — zapnout/vypnout konfigurační fragment</li>
+<li><b><code>a2query</code></b> — dotaz co je povolené</li>
+<li><b><code>apache2ctl</code></b> — kontrola konfigu (<code>-t</code>), výpis modulů (<code>-M</code>)</li>
+</ul>
+<p>Utility pracují přes <b>symlinky</b> mezi <code>*-available</code> a <code>*-enabled</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Popište základní konfiguraci DHCP serveru ISC_DHCP_SERVER, kde jsou umístěny konfigurační soubory</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Umístění:</b></p>
+<ul>
+<li><code>/etc/dhcp/dhcpd.conf</code> — hlavní konfigurace</li>
+<li><code>/etc/default/isc-dhcp-server</code> — na kterém rozhraní</li>
+<li><code>/var/lib/dhcp/dhcpd.leases</code> — přidělené IP</li>
+</ul>
+<p><b>Minimální dhcpd.conf:</b></p>
+<pre>default-lease-time 600;
+max-lease-time 7200;
+authoritative;
+
+subnet 192.168.1.0 netmask 255.255.255.0 {
+  range 192.168.1.100 192.168.1.200;
+  option routers 192.168.1.1;
+  option domain-name-servers 8.8.8.8;
+}</pre>
+<div class="note"><b>Termín:</b> <span class="term">lease</span> = zapůjčení IP na omezenou dobu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>Proč se ISC DHCP server po instalaci nespustí?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li>Prázdné <code>/etc/dhcp/dhcpd.conf</code> — nejsou subnety</li>
+<li>Nespecifikované rozhraní v <code>/etc/default/isc-dhcp-server</code> (<code>INTERFACESv4=</code>)</li>
+</ul></div></article>
+
+</section>
+
+<section class="category" id="sq-raid">
+<h2>Správa disků, RAID</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Co je UUID a jak ho lze zjistit</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">UUID</span> = unikátní identifikátor oddílu, nezávislý na pořadí zařízení.</p>
+<p>Zjištění: <code>blkid</code> nebo <code>lsblk -f</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Co je to spare disk a jak se využívá</h3><span class="chevron">›</span></div>
+<div class="a"><p>Záložní disk v pohotovosti (hot spare). Při selhání aktivního disku ho RAID <b>automaticky nahradí</b> a začne rebuild.</p>
+<p>Minimalizuje dobu v degradovaném stavu bez zásahu admina.</p>
+<div class="note"><b>Termín:</b> <span class="term">hot spare</span> = zapojený ale nečinný disk, čeká v pohotovosti.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Co zjistíme z <code>/proc/mdstat</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li>Seznam aktivních RAID polí</li>
+<li>Typ RAIDu a disky v poli</li>
+<li>Stav (active, degraded, recovering)</li>
+<li>Progress rebuildu s odhadem času</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">/proc/mdstat</span> = virtuální soubor s real-time stavem RAID polí.</li>
+<li><span class="term">degraded</span> = pole jede s méně disky než má.</li>
+<li><span class="term">recovering</span> = probíhá rebuild na nový disk.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Jak lze na první pohled rozlišit primární a rozšířený oddíl</h3><span class="chevron">›</span></div>
+<div class="a"><p>Podle <b>čísla oddílu</b> v názvu:</p>
+<ul>
+<li><b>1–4</b> — primární nebo rozšířený</li>
+<li><b>5 a výš</b> — logický (uvnitř rozšířeného)</li>
+</ul>
+<p>V <code>fdisk -l</code> se u rozšířeného zobrazí typ <code>Extended</code>, u logického <code>Linux</code>.</p>
+<div class="note"><b>Termín:</b> <span class="term">fdisk -l</span> = vypíše tabulku oddílů na disku. <code>-l</code> = list.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Jak se provede kontrola stavu softwarového RAID</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>cat /proc/mdstat</code> — stručný přehled</li>
+<li><code>mdadm --detail /dev/md0</code> — detaily konkrétního pole</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">mdadm</span> = nástroj pro správu SW RAIDu.</li>
+<li><span class="term">--detail</span> = podrobnosti o poli (stav, disky, UUID, rebuild progress).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Jaká jsou omezení při používání bootování pomocí BIOS</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li>Pracuje s <b>MBR</b> → max 4 primární oddíly. BIOS neumí GPT — čte pouze první sektor disku (MBR), nic jiného nezná.</li>
+<li>Bootovací kód v MBR má jen <b>446 B</b> — celý bootloader (GRUB) se tam nevejde, proto se používá vícestupňový boot (stage1 → stage1.5 → stage2), kde stage1 jen řekne „načti zbytek odsud". Přerušení řetězce = nenabootuje.</li>
+<li>Podpora disků jen do <b>2 TB</b> (MBR adresuje sektory 32bit číslem).</li>
+<li>Spouští se v 16bit real mode → omezený přístup k HW.</li>
+</ul>
+<div class="note"><b>Pozn.:</b> nové PC nemají BIOS ale <b>UEFI</b>. „Legacy BIOS" v nastavení moderních desek je jen emulace (CSM) pro zpětnou kompatibilitu.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Jaké informace se nacházejí v MBR</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">MBR</span> = první sektor disku (512 B):</p>
+<ul>
+<li><b>Bootloader</b> (446 B) — kód pro zavedení OS</li>
+<li><b>Tabulka oddílů</b> (64 B) — max 4 primární</li>
+<li><b>Magic number</b> (2 B, <code>0x55AA</code>) — signatura pro BIOS</li>
+</ul>
+<div class="note"><b>Termíny:</b> <span class="term">bootloader</span> = program který zavede kernel (GRUB). <span class="term">BIOS</span> = firmware na desce.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jaký je rozdíl mezi /dev/sdb1 a /dev/md1. Co se vyskytuje ve složce /dev</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>/dev/sdb1</code> — 1. oddíl na 2. fyzickém SATA/SCSI disku</li>
+<li><code>/dev/md1</code> — 2. RAID pole (<code>md</code> = multiple devices)</li>
+</ul>
+<p><span class="term">/dev</span> obsahuje <b>speciální soubory reprezentující zařízení</b>: disky (<code>sda</code>, <code>nvme0n1</code>), terminály (<code>tty1</code>, <code>pts/0</code>), RAID (<code>md0</code>), pseudo-zařízení (<code>null</code>, <code>zero</code>, <code>random</code>).</p>
+<div class="note"><b>Termín:</b> <span class="term">device file</span> = soubor reprezentující zařízení.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Jaký je rozdíl mezi bootování pomocí BIOS a UEFI?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><b>BIOS</b> — starý firmware, 16bit, MBR, limit 2 TB, 4 primární oddíly</li>
+<li><b>UEFI</b> — moderní, 32/64bit, GPT, bez 2 TB limitu, 128 oddílů, GUI, Secure Boot, rychlejší</li>
+</ul>
+<p>UEFI má Legacy/CSM režim pro emulaci BIOS.</p>
+<div class="note"><b>Termín:</b> <span class="term">Secure Boot</span> = UEFI spustí jen podepsané bootloadery (ochrana proti bootkitům).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Jaký souborový systém je v současnosti v OS Linux nejpoužívanější, jmenujte některé z možných voleb tohoto FS</h3><span class="chevron">›</span></div>
+<div class="a"><p>Nejčastěji <b>ext4</b> (Debian default).</p>
+<p>Další: ext3, ext2, XFS, Btrfs, ZFS, F2FS. Pro odkládací prostor <b>swap</b>.</p>
+<div class="note"><b>Termín:</b> <span class="term">swap</span> = odkládací prostor na disku.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Jakým parametrem příkazu mount připojíme veškeré disky z konfigurace fstab?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>mount -a</code></p>
+<div class="note"><b>Termín:</b> <span class="term">-a</span> = all, připojí vše z /etc/fstab co ještě není připojené.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Mám k dispozici 5 disků o kapacitě 1TB, jaký RAID z nich můžu sestavit a jaké budou jeho parametry</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><b>RAID 0</b> — 5 TB, bez ochrany</li>
+<li><b>RAID 1</b> — 1 TB (mirror všech 5), plýtvání</li>
+<li><b>RAID 5</b> — 4 TB (4 data + 1 parita), přežije 1 výpadek</li>
+<li><b>RAID 5 + spare</b> — 3 TB, 1 výpadek + auto rebuild</li>
+<li><b>RAID 6</b> — 3 TB (3 data + 2 parity), přežije 2 výpadky</li>
+<li><b>RAID 10</b> — nelze (potřebuje sudý počet)</li>
+</ul>
+<p>Nejčastější volba: <b>RAID 5 se spare</b> nebo <b>RAID 6</b>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Po restartu se RAID přejmenuje z md0 na md127, jak tento problém vyřešit pokud chci raid mountovat po startu</h3><span class="chevron">›</span></div>
+<div class="a"><pre>mdadm --detail --scan &gt;&gt; /etc/mdadm/mdadm.conf
+update-initramfs -u</pre>
+<p>První zapíše definici pole. Druhý ji dostane do initramfs.</p>
+<div class="note"><b>Termíny:</b> <span class="term">initramfs</span> = dočasný root FS pro start kernelu. <span class="term">-u</span> = update.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>Ověření <code>/etc/fstab</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>mount -a</code> před restartem. Chyby vypíše. Alternativa <code>findmnt --verify</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">mount -a</span> = pokusí se připojit vše z fstab — chyby ukáže.</li>
+<li><span class="term">findmnt --verify</span> = syntaktická kontrola fstab bez mountování.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">15</span><h3>Vysvětlete pojem diskový oddíl, co je primární a rozšířený oddíl</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">Diskový oddíl</span> = logicky oddělená část fyzického disku.</p>
+<ul>
+<li><b>Primární</b> — v MBR, max 4, bootovatelný</li>
+<li><b>Rozšířený</b> — kontejner pro logické oddíly (obchází limit 4)</li>
+</ul>
+<div class="note"><b>Termíny:</b> <span class="term">MBR</span> = max 4 oddíly, 2 TB. <span class="term">GPT</span> = moderní, 128 oddílů.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">16</span><h3>Vysvětlete princip RAID1. Způsob zabezpečení dat a vliv na rychlost čtení a zápisu</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Mirror</b> — každý zápis jde na všechny disky. Všechny mají identická data.</p>
+<ul>
+<li><b>Zabezpečení</b>: přežije výpadek všech disků kromě jednoho</li>
+<li><b>Čtení</b>: rychlejší (paralelně z obou)</li>
+<li><b>Zápis</b>: o něco pomalejší (zápis na všechny současně)</li>
+<li><b>Kapacita</b>: jen jednoho disku</li>
+<li><b>Minimum</b>: 2 disky</li>
+</ul>
+<div class="note"><b>Termín:</b> <span class="term">mirror</span> = zrcadlení, každý zápis jde na všechny disky současně.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">17</span><h3>Vysvětlete princip RAID5. Způsob zabezpečení dat a vliv na rychlost čtení a zápisu</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Stripe + 1 parita rozprostřená</b> přes všechny disky.</p>
+<ul>
+<li><b>Zabezpečení</b>: přežije výpadek 1 disku (XOR dopočet)</li>
+<li><b>Čtení</b>: rychlé (paralelní)</li>
+<li><b>Zápis</b>: pomalejší (výpočet parity)</li>
+<li><b>Kapacita</b>: N−1 disků</li>
+<li><b>Minimum</b>: 3 disky</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">stripe</span> = data rozdělená na kousky přes více disků (rychlost).</li>
+<li><span class="term">parita</span> = kontrolní součet (XOR) rozprostřený přes disky.</li>
+<li><span class="term">XOR</span> = logická operace, ze které lze dopočítat chybějící data.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">18</span><h3>Vysvětlete princip RAID6. Způsob zabezpečení dat a vliv na rychlost čtení a zápisu</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Stripe + 2 parity</b> rozprostřené přes všechny disky.</p>
+<ul>
+<li><b>Zabezpečení</b>: přežije výpadek <b>2 disků současně</b></li>
+<li><b>Čtení</b>: rychlé</li>
+<li><b>Zápis</b>: pomalejší než RAID 5</li>
+<li><b>Kapacita</b>: N−2 disků</li>
+<li><b>Minimum</b>: 4 disky</li>
+</ul>
+<p>Preferováno pro velká pole — při rebuildu (dny) druhý výpadek není nepravděpodobný.</p>
+<div class="note"><b>Termín:</b> <span class="term">dvojitá parita</span> = dvě nezávislé parity (XOR + Reed-Solomon), umožňují obnovit data i při výpadku 2 disků.</div></div></article>
+
+</section>
+
+<section class="category" id="sq-cron">
+<h2>Startovací skripty, CRON</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Co je to měká a tvrdá závislost jednotky a kde je definována?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Obě se definují v sekci <code>[Unit]</code> unit souboru:</p>
+<ul>
+<li><b>Tvrdá</b> = <code>Requires=</code> — když závislost spadne, spadne i tahle služba</li>
+<li><b>Měkká</b> = <code>Wants=</code> — pokud závislost selže, naše služba běží dál</li>
+</ul>
+<p>V praxi se používá častěji <code>Wants=</code> — bezpečnější.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">[Unit]</span> = sekce unit souboru pro popis a závislosti.</li>
+<li><span class="term">Requires=</span> = tvrdá závislost, pád závislosti = pád služby.</li>
+<li><span class="term">Wants=</span> = měkká závislost, pád závislosti nevadí.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Co je to relativní a absolutní cesta k souboru?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><b>Absolutní</b> — od rootu, začíná <code>/</code>. Např. <code>/home/user/file.txt</code></li>
+<li><b>Relativní</b> — z aktuálního adresáře. <code>./file.txt</code>, <code>../soubor.txt</code></li>
+</ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Co vypíše: <code>if ls /neexistujici_slozka; then echo A; else echo B; fi</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Vypíše <b>B</b> (plus chybová hláška z <code>ls</code>).</p>
+<p><code>if</code> vyhodnocuje návratový kód příkazu. <code>ls</code> na neexistující složku selže (nenulový exit) → <code>else</code> větev.</p>
+<div class="note"><b>Termín:</b> <span class="term">exit code</span> = návratový kód. 0 = úspěch, != 0 = chyba. <code>if</code> bere 0 jako „true".</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Co vypíše: <code>ls /mnt &amp;&amp; echo A || echo B</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li>Pokud <code>ls /mnt</code> uspěje → <b>A</b></li>
+<li>Pokud selže → <b>B</b></li>
+</ul>
+<p><code>&amp;&amp;</code> spustí další příkaz jen při úspěchu, <code>||</code> jen při selhání.</p>
+<div class="note"><b>Termín:</b> <span class="term">/mnt</span> = standardní adresář pro dočasné mounty. Běžně existuje (prázdný) → <b>A</b>.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Co znamená <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>&gt;</code> — přesměrovat <b>stdout</b> do souboru, <b>přepsat</b></li>
+<li><code>&gt;&gt;</code> — přesměrovat stdout, <b>připojit</b> na konec</li>
+<li><code>2&gt;</code> — přesměrovat <b>stderr</b> do souboru</li>
+</ul>
+<p>Kombo: <code>prikaz &gt; log.txt 2&gt;&amp;1</code> — stdout i stderr do jednoho souboru.</p>
+<div class="note"><b>Termín:</b> <span class="term">stderr</span> = standardní chybový výstup (fd 2).</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Do které složky se standardně umísťují uživatelem vytvořené jednotky?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>/etc/systemd/system/</code> — má nejvyšší prioritu, přepisuje unity z balíčků (<code>/lib/systemd/system/</code>).</p>
+<p>Po vytvoření: <code>systemctl daemon-reload</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">/etc/systemd/system/</span> = pro vlastní/upravené unity.</li>
+<li><span class="term">/lib/systemd/system/</span> = pro unity z balíčků (needitovat).</li>
+<li><span class="term">daemon-reload</span> = přečte znovu unit soubory po změně.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Jak ověříte, že se služba bude spouštět po startu?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl is-enabled nazev-sluzby</code> — vrátí <code>enabled</code> / <code>disabled</code> / <code>static</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">enabled</span> = spustí se po startu (má symlink).</li>
+<li><span class="term">disabled</span> = nespustí se po startu.</li>
+<li><span class="term">static</span> = nemá [Install], nelze enablovat.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jak se dá v BASH použít výstup jednoho programu jako parametr programu jiného</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Command substitution</b> — obalení <code>$(...)</code> nebo zpětné uvozovky.</p>
+<pre>echo "Dnes je $(date +%A)"
+mkdir /backup/$(hostname)-$(date +%F)</pre>
+<p>Shell spustí vnitřní příkaz a výstup vloží na to místo.</p>
+<div class="note"><b>Termín:</b> <span class="term">$(...)</span> = command substitution. Shell spustí příkaz uvnitř a nahradí to jeho výstupem.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Jak se řeší závislosti jednotek pro systemd?</h3><span class="chevron">›</span></div>
+<div class="a"><p>V sekci <code>[Unit]</code>:</p>
+<ul>
+<li><code>Requires=</code> — tvrdá závislost</li>
+<li><code>Wants=</code> — měkká závislost</li>
+<li><code>After=</code> — pořadí spouštění</li>
+<li><code>Before=</code> — opačné pořadí</li>
+</ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>Jak spustíte službu jednorázově bez její aktivace při startu?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl start nazev-sluzby</code></p>
+<p><code>start</code> službu pustí <b>teď</b>, ale nevytvoří symlink → po restartu se nespustí.</p>
+<p>Pro obojí naráz: <code>systemctl enable --now</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">start</span> = spustí teď, ale po restartu ne.</li>
+<li><span class="term">enable</span> = spustí se po startu, ale teď ne.</li>
+<li><span class="term">enable --now</span> = obojí najednou.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>Jak zjistíte v jakém stavu je služba?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl status nazev-sluzby</code> — stav (active/inactive/failed), PID, uptime, logy.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">active</span> = běží. <span class="term">inactive</span> = neběží. <span class="term">failed</span> = spadla.</li>
+<li><span class="term">PID</span> = Process ID, číslo procesu.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Jak zjistíte zdali bude služba spuštěna po startu systému</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl is-enabled nazev-sluzby</code> — vrátí <code>enabled</code> pokud má symlink v targetu.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Jak změníte stav služby na „disabled" pomocí systemctl?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>systemctl disable nazev-sluzby</code> — odstraní symlink z targetu.</p>
+<p>S okamžitým zastavením: <code>systemctl disable --now nazev-sluzby</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">disable</span> = odstraní symlink z targetu (nespustí se po startu).</li>
+<li><span class="term">--now</span> = navíc službu okamžitě zastaví.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>Jaký je rozdíl mezi uživatelským a systémovým crontabem</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><b>Uživatelský</b>: <code>crontab -e</code>, <code>/var/spool/cron/crontabs/</code>, <b>bez pole uživatele</b>, běží pod vlastníkem</li>
+<li><b>Systémový</b>: <code>/etc/crontab</code>, <code>/etc/cron.d/*</code>, <b>s polem uživatele</b></li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">/var/spool/cron/crontabs/</span> = kde leží uživatelské crontaby. Needitovat přímo, vždy přes <code>crontab -e</code>.</li>
+<li><span class="term">pole uživatele</span> = 6. pole v systémovém crontabu (mezi časem a příkazem) určující pod kým úloha poběží.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">15</span><h3>K čemu znak <code>|</code> (pipe)?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Propojuje stdout jednoho příkazu se stdin dalšího.</p>
+<pre>ls -la | grep txt | wc -l</pre></div></article>
+
+<article class="qa"><div class="q"><span class="num">16</span><h3>K čemu <code>/etc/cron.daily</code> a <code>/etc/cron.d</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>/etc/cron.daily</code> — skripty se automaticky spouští 1× denně</li>
+<li><code>/etc/cron.d</code> — adresář pro systémové crontab soubory, každý řádek má pole uživatele</li>
+</ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">17</span><h3>Kde je chyba: <code>for i in "1 2 3 4"; do mkdir $i; done</code>?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Chyba je v <b>uvozovkách kolem seznamu</b>. BASH bere <code>"1 2 3 4"</code> jako <b>jeden řetězec</b>, takže cyklus proběhne jednou a pokusí se vytvořit složku „1 2 3 4".</p>
+<p><b>Správně:</b></p>
+<pre>for i in 1 2 3 4; do mkdir $i; done</pre>
+<p>Bez uvozovek BASH rozdělí hodnoty podle mezery a cyklus proběhne 4×.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">18</span><h3>Na serveru linedu.vsb.cz zjistěte kolik složek je v souboru /home/*</h3><span class="chevron">›</span></div>
+<div class="a"><pre>ls -ld /home/*/ | wc -l</pre>
+<p>Lomítko za hvězdičkou omezí výpis jen na adresáře. <code>wc -l</code> spočítá řádky.</p>
+<p>Alternativa:</p>
+<pre>find /home -maxdepth 1 -type d | wc -l</pre>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">ls -ld</span> = <code>-l</code> long format, <code>-d</code> vypiš info o adresáři (ne jeho obsah).</li>
+<li><span class="term">wc -l</span> = word count, <code>-l</code> počítá řádky.</li>
+<li><span class="term">find -maxdepth 1 -type d</span> = hledej jen adresáře (<code>-type d</code>) v první úrovni (<code>-maxdepth 1</code>).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">19</span><h3>V OS Linux vyhledejte složku s konfigurací libovolné služby v systemd a popište základní tři sekce v konfiguračním souboru</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Jak najít:</b></p>
+<pre>ls /lib/systemd/system/       # unity z balíčků
+ls /etc/systemd/system/       # vlastní/upravené unity</pre>
+<p>Nebo konkrétní službu: <code>systemctl cat apache2</code> — vypíše cestu i obsah.</p>
+<p>Příklad: <code>/lib/systemd/system/ssh.service</code></p>
+<p><b>Tři sekce:</b></p>
+<ul>
+<li><code>[Unit]</code> — popis, závislosti (<code>Description=</code>, <code>After=</code>, <code>Requires=</code>, <code>Wants=</code>)</li>
+<li><code>[Service]</code> — co a jak spustit (<code>Type=</code>, <code>ExecStart=</code>, <code>User=</code>, <code>Restart=</code>)</li>
+<li><code>[Install]</code> — kdy se spouští (<code>WantedBy=multi-user.target</code>). Pro <code>enable</code>.</li>
+</ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">20</span><h3>Zajistěte, aby se každou minutu aktualizoval soubor "/tmp/cas.txt", ve kterém bude uvedený aktuální čas</h3><span class="chevron">›</span></div>
+<div class="a"><p>Přidat do crontabu (<code>crontab -e</code>):</p>
+<pre>* * * * * date &gt; /tmp/cas.txt</pre>
+<p>Pět hvězdiček = každou minutu. <code>date</code> vypíše čas, <code>&gt;</code> přepíše soubor.</p></div></article>
+
+</section>
+
+<section class="category" id="sq-users">
+<h2>Uživatelé, skupiny, práva a QUOTY</h2>
+
+<article class="qa"><div class="q"><span class="num">1</span><h3>Co je potřeba udělat pro zprovoznění diskových quot v jejich nejnovější verzi?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Nejnovější je „<b>journaled quota</b>" vestavěná v ext4 — bez <code>quotacheck</code>.</p>
+<ol>
+<li>Naformátovat s quotou: <code>mkfs.ext4 -O quota /dev/sdb</code></li>
+<li>V fstab přidat <code>usrquota,grpquota</code> (nebo <code>prjquota</code>)</li>
+<li><code>mount -a</code></li>
+<li><code>quotaon -v /mnt</code></li>
+<li><code>setquota</code> nebo <code>edquota</code> pro uživatele</li>
+</ol>
+<p>Staré řešení: quota soubory přes <code>quotacheck -cugm</code>.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">mkfs.ext4 -O quota</span> = formátovat s vestavěnou kvóta podporou. <code>-O</code> = zapnout feature.</li>
+<li><span class="term">usrquota / grpquota</span> = volby v fstab pro uživatelské / skupinové kvóty.</li>
+<li><span class="term">quotaon -v</span> = zapne vynucování kvót. <code>-v</code> = verbose.</li>
+<li><span class="term">setquota</span> = neinteraktivní nastavení limitů.</li>
+<li><span class="term">edquota</span> = interaktivní nastavení v editoru.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">2</span><h3>Co je to domovská/primární skupina uživatele a jak poznám že se jedná a domovskou skupinu?</h3><span class="chevron">›</span></div>
+<div class="a"><p><b>Primární skupina</b> je uvedená v <code>/etc/passwd</code> na 4. pozici (GID). Je to výchozí vlastník nově vytvořených souborů.</p>
+<p>Zjistit: <code>id jmeno</code> — první skupina v seznamu <code>groups</code>.</p>
+<p>Při vytvoření uživatele <code>adduser</code> typicky vytvoří skupinu se stejným jménem jako uživatel → <b>to je domovská skupina</b>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">3</span><h3>Co znamená právo --x pro složku?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Uživatel smí <b>vstoupit do složky</b> (použít ji v cestě), ale <b>nesmí její obsah vypsat</b> ani v ní nic <b>vytvořit/smazat</b>.</p>
+<p>Prakticky: pokud znáš přesné jméno souboru uvnitř, můžeš ho otevřít. Ale <code>ls</code> selže.</p>
+<div class="note"><b>Termíny u složek:</b> <span class="term">r</span> = vypsat obsah, <span class="term">w</span> = vytvářet/mazat, <span class="term">x</span> = vstupovat do ní.</div></div></article>
+
+<article class="qa"><div class="q"><span class="num">4</span><h3>Jak nastavíte expiraci hesla</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>chage -M 90 jmeno</code> — max 90 dní</li>
+<li><code>chage -l jmeno</code> — vypsat nastavení</li>
+<li><code>passwd -x 90 jmeno</code> — alternativa</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">chage</span> = change age, správa stárnutí hesel.</li>
+<li><span class="term">-M</span> = maximum dní mezi změnami.</li>
+<li><span class="term">-l</span> = list, vypíše aktuální nastavení.</li>
+<li><span class="term">passwd -x</span> = alternativní způsob nastavení max dní.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">5</span><h3>Jak si zkontrolujete, že uživatel má nastavené quoty?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>quota -u jmeno</code> — konkrétní uživatel</li>
+<li><code>repquota -a</code> — report všech</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">quota -u</span> = limity a využití konkrétního uživatele.</li>
+<li><span class="term">repquota -a</span> = report všech kvót na všech FS. <code>-a</code> = all.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">6</span><h3>Jak zjistíte jakých skupin je uživatel součástí</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>groups jmeno</code></li>
+<li><code>id jmeno</code> — UID, GID, skupiny</li>
+</ul>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">groups</span> = vypíše jen seznam skupin.</li>
+<li><span class="term">id</span> = vypíše UID, GID a všechny skupiny.</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">7</span><h3>Jak zkontrolujete správnou funkci S bitu?</h3><span class="chevron">›</span></div>
+<div class="a"><p><span class="term">SUID</span> = program běží s právy vlastníka i když ho spouští jiný uživatel.</p>
+<p><code>ls -l</code> — místo <code>x</code> vlastníka je <code>s</code>: <code>-rwsr-xr-x</code>.</p>
+<p>Test: <code>passwd</code> má SUID — uživatel si mění heslo v <code>/etc/shadow</code> (patří rootovi).</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">8</span><h3>Jaké informace jsou obsaženy v /etc/shadow</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li>Jméno uživatele</li>
+<li>Hash hesla (nebo <code>!</code>/<code>*</code> pro zakázáno)</li>
+<li>Datum poslední změny hesla</li>
+<li>Min/max/warn/inactive/expire dny</li>
+</ul></div></article>
+
+<article class="qa"><div class="q"><span class="num">9</span><h3>Jaké jsou typy uživatelských kvót</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><b>Blocks</b> — omezení velikosti dat</li>
+<li><b>Inodes</b> — omezení počtu souborů</li>
+</ul>
+<p>Obě mají navíc <b>soft</b> (s grace period) a <b>hard</b> (absolutní strop) limit.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">blocks</span> = omezení velikosti dat (KB/MB).</li>
+<li><span class="term">inodes</span> = omezení počtu souborů.</li>
+<li><span class="term">soft limit</span> = lze dočasně překročit (grace period).</li>
+<li><span class="term">hard limit</span> = absolutní strop, nepřekročitelný.</li>
+<li><span class="term">grace period</span> = doba tolerance po překročení soft limitu (typicky 7 dní).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">10</span><h3>K čemu se používá T bit?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Na adresáři zajistí, že <b>soubor smí smazat jen vlastník</b> (nebo root), i když má kdokoli právo zápisu.</p>
+<p>Typicky <code>/tmp</code>. Zobrazení: <code>drwxrwxrwt</code> — <code>t</code> místo <code>x</code> u ostatních.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">11</span><h3>K čemu se využívá soubor /etc/skel</h3><span class="chevron">›</span></div>
+<div class="a"><p>Šablona domovského adresáře. Při vytvoření uživatele (<code>useradd -m</code>) se obsah zkopíruje do jeho home. Typicky <code>.bashrc</code>, <code>.profile</code>.</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">12</span><h3>Kde jsou uložená hesla uživatelů?</h3><span class="chevron">›</span></div>
+<div class="a"><p><code>/etc/shadow</code> — hashovaně (SHA-512 default), čtení jen root (práva 640).</p></div></article>
+
+<article class="qa"><div class="q"><span class="num">13</span><h3>Při používání utilitky adduser se korektně editují soubory, které soubory to jsou?</h3><span class="chevron">›</span></div>
+<div class="a"><ul>
+<li><code>/etc/passwd</code> — přidá řádek (jméno, UID, GID, home, shell)</li>
+<li><code>/etc/shadow</code> — přidá řádek s hashem hesla a expiračními poli</li>
+<li><code>/etc/group</code> — vytvoří primární skupinu</li>
+<li><code>/etc/gshadow</code> — stínový soubor skupin</li>
+</ul>
+<p>Navíc: vytvoří domov podle <code>/etc/skel</code> a nastaví práva.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">/etc/passwd</span> = seznam uživatelů (jméno, UID, GID, home, shell).</li>
+<li><span class="term">/etc/shadow</span> = hashovaná hesla + expirace.</li>
+<li><span class="term">/etc/group</span> = seznam skupin a členů.</li>
+<li><span class="term">/etc/gshadow</span> = stínový soubor skupin (hesla skupin, skupinoví admini).</li></ul></div></div></article>
+
+<article class="qa"><div class="q"><span class="num">14</span><h3>Správce serveru má požadavek, aby se novým uživatelům vytvořila v domovském adresáři složka /public_html, jak to zařídíte?</h3><span class="chevron">›</span></div>
+<div class="a"><p>Přidat složku do šablony <code>/etc/skel</code>:</p>
+<pre>mkdir /etc/skel/public_html
+chmod 755 /etc/skel/public_html</pre>
+<p>Při dalším <code>useradd -m</code> / <code>adduser</code> se obsah <code>/etc/skel</code> zkopíruje do nového home automaticky.</p>
+<p>U existujících uživatelů je nutné složku vytvořit ručně.</p>
+<div class="note"><b>Termíny:</b>
+<ul><li><span class="term">mkdir</span> = make directory, vytvoří složku.</li>
+<li><span class="term">chmod 755</span> = nastaví práva: vlastník rwx (7), skupina r-x (5), ostatní r-x (5).</li>
+<li><span class="term">/etc/skel</span> = šablona — obsah se zkopíruje do home nového uživatele při vytvoření.</li></ul></div></div></article>
+
+</section>
+
+</div>
+</div>
+<!-- /SEKCE 2 -->
+
+</main>
+
+<footer>
+  SOS – studijní karty · Ulož si stránku lokálně, pokrok se ukládá do prohlížeče (localStorage).
+</footer>
+
+<script>
+(function(){
+  const root = document.documentElement;
+  const search = document.getElementById('search');
+  const toggleAllBtn = document.getElementById('toggleAll');
+  const themeBtn = document.getElementById('toggleTheme');
+  const knownCountEl = document.getElementById('knownCount');
+  const totalCountEl = document.getElementById('totalCount');
+  const qas = Array.from(document.querySelectorAll('article.qa'));
+  const sources = Array.from(document.querySelectorAll('.source'));
+  qas.forEach((q, i) => { q.dataset.id = 'q' + i; });
+  totalCountEl.textContent = qas.length;
+  sources.forEach(src => {
+    const countId = 'count-' + src.id.replace('source-', '');
+    const countEl = document.getElementById(countId);
+    if (countEl) {
+      const count = src.querySelectorAll('article.qa').length;
+      countEl.textContent = '(' + count + ' otázek)';
+    }
+  });
+  let ls;
+  try {
+    localStorage.setItem('__t', '1');
+    localStorage.removeItem('__t');
+    ls = localStorage;
+  } catch (e) {
+    ls = { _data: {}, getItem(k){return this._data[k]||null;}, setItem(k,v){this._data[k]=v;}, removeItem(k){delete this._data[k];} };
+  }
+  document.querySelectorAll('.source-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const src = header.closest('.source');
+      src.classList.toggle('open');
+      ls.setItem('src-' + src.id, src.classList.contains('open') ? '1' : '0');
+    });
+  });
+  sources.forEach(src => {
+    const state = ls.getItem('src-' + src.id);
+    if (state === '0') src.classList.remove('open');
+    else if (state === '1') src.classList.add('open');
+  });
+  qas.forEach(qa => {
+    const a = qa.querySelector('.a');
+    const btn = document.createElement('button');
+    btn.className = 'known-btn';
+    btn.type = 'button';
+    btn.textContent = '✓ Umím tuhle otázku';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      qa.classList.toggle('known');
+      if (qa.classList.contains('known')) {
+        ls.setItem('known-' + qa.dataset.id, '1');
+        btn.textContent = '✓ Označeno jako umím';
+      } else {
+        ls.removeItem('known-' + qa.dataset.id);
+        btn.textContent = '✓ Umím tuhle otázku';
+      }
+      updateKnownCount();
+    });
+    a.appendChild(btn);
+    if (ls.getItem('known-' + qa.dataset.id) === '1') {
+      qa.classList.add('known');
+      btn.textContent = '✓ Označeno jako umím';
+    }
+    qa.querySelector('.q').addEventListener('click', () => { qa.classList.toggle('open'); });
+  });
+  function updateKnownCount() {
+    knownCountEl.textContent = document.querySelectorAll('article.qa.known').length;
+  }
+  updateKnownCount();
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    if (!q) {
+      qas.forEach(qa => qa.classList.remove('hidden'));
+      document.querySelectorAll('section.category').forEach(c => c.classList.remove('hidden'));
+      sources.forEach(s => s.classList.remove('hidden'));
+      return;
+    }
+    qas.forEach(qa => {
+      const t = qa.textContent.toLowerCase();
+      qa.classList.toggle('hidden', !t.includes(q));
+    });
+    document.querySelectorAll('section.category').forEach(c => {
+      const visible = c.querySelectorAll('article.qa:not(.hidden)').length;
+      c.classList.toggle('hidden', visible === 0);
+    });
+    sources.forEach(s => {
+      const visible = s.querySelectorAll('article.qa:not(.hidden)').length;
+      s.classList.toggle('hidden', visible === 0);
+      if (visible > 0) s.classList.add('open');
+    });
+  });
+  let allOpen = false;
+  toggleAllBtn.addEventListener('click', () => {
+    allOpen = !allOpen;
+    qas.forEach(qa => qa.classList.toggle('open', allOpen));
+    toggleAllBtn.textContent = allOpen ? 'Skrýt vše' : 'Odkrýt vše';
+  });
+  const savedTheme = ls.getItem('theme');
+  if (savedTheme === 'light') {
+    root.classList.add('light');
+    themeBtn.textContent = '🌙';
+  }
+  themeBtn.addEventListener('click', () => {
+    root.classList.toggle('light');
+    const isLight = root.classList.contains('light');
+    themeBtn.textContent = isLight ? '🌙' : '☀';
+    ls.setItem('theme', isLight ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>

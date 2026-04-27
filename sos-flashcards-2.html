@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS Flashcards</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #0a0c10;
+  color: #e0e4ec;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.top-bar {
+  width: 100%;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1a1f2e;
+  background: #0d0f14;
+}
+.top-bar h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #7dd3fc;
+  font-family: 'JetBrains Mono', monospace;
+}
+.stats {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+  color: #6b7a90;
+}
+.stats span b { color: #e0e4ec; }
+.stats .correct b { color: #4ade80; }
+.stats .wrong b { color: #f87171; }
+.stats .remaining b { color: #7dd3fc; }
+
+.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  width: 100%;
+  max-width: 800px;
+}
+
+.category-tag {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #6b7a90;
+  margin-bottom: 16px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.card-wrapper {
+  width: 100%;
+  max-width: 700px;
+  cursor: pointer;
+}
+
+.card {
+  width: 100%;
+  position: relative;
+}
+
+.card-face {
+  width: 100%;
+  min-height: 320px;
+  border-radius: 16px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-front {
+  background: linear-gradient(135deg, #141821 0%, #1a1f2e 100%);
+  border: 1px solid #252d3d;
+}
+.card-front h2 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #e8ecf4;
+}
+.card-front .hint {
+  margin-top: 24px;
+  font-size: 13px;
+  color: #4a5568;
+  text-align: center;
+}
+
+.card-back {
+  background: linear-gradient(135deg, #0f1a14 0%, #142018 100%);
+  border: 1px solid #1e3a28;
+  overflow-y: auto;
+  max-height: 500px;
+}
+.card-back .answer {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #c8d6cf;
+}
+.card-back .answer p { margin-bottom: 8px; }
+.card-back .answer ul, .card-back .answer ol { padding-left: 20px; margin: 6px 0; }
+.card-back .answer li { margin-bottom: 4px; }
+.card-back .answer code {
+  font-family: 'JetBrains Mono', monospace;
+  background: #0a120e;
+  color: #fde68a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  border: 1px solid #1e3a28;
+}
+.card-back .answer pre {
+  background: #0a120e;
+  border: 1px solid #1e3a28;
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #fde68a;
+  margin: 8px 0;
+}
+.card-back .answer b { color: #86efac; }
+.card-back .answer .note {
+  background: #111a15;
+  border-left: 3px solid #fbbf24;
+  padding: 8px 12px;
+  margin: 8px 0;
+  font-size: 13px;
+  color: #9aa3b2;
+  border-radius: 0 6px 6px 0;
+}
+.card-back .answer .note b { color: #fbbf24; }
+.card-back .answer .term {
+  color: #7dd3fc;
+  font-weight: 500;
+}
+
+.buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  width: 100%;
+  max-width: 700px;
+}
+.btn {
+  flex: 1;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-flip {
+  background: #1a1f2e;
+  color: #7dd3fc;
+  border: 1px solid #252d3d;
+}
+.btn-flip:hover { background: #222838; }
+.btn-correct {
+  background: #14532d;
+  color: #4ade80;
+  border: 1px solid #166534;
+  display: none;
+}
+.btn-correct:hover { background: #166534; }
+.btn-wrong {
+  background: #450a0a;
+  color: #f87171;
+  border: 1px solid #7f1d1d;
+  display: none;
+}
+.btn-wrong:hover { background: #7f1d1d; }
+
+.btn-reset {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 18px;
+  background: #1a1f2e;
+  color: #6b7a90;
+  border: 1px solid #252d3d;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-reset:hover { color: #e0e4ec; border-color: #4a5568; }
+
+.done {
+  text-align: center;
+  padding: 60px 24px;
+}
+.done h2 {
+  font-size: 28px;
+  color: #4ade80;
+  margin-bottom: 12px;
+}
+.done p {
+  color: #6b7a90;
+  font-size: 16px;
+  margin-bottom: 24px;
+}
+.done .btn-reset-big {
+  padding: 14px 32px;
+  background: #14532d;
+  color: #4ade80;
+  border: 1px solid #166534;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.progress-bar {
+  width: 100%;
+  max-width: 700px;
+  height: 4px;
+  background: #1a1f2e;
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4ade80, #7dd3fc);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+@media (max-width: 640px) {
+  .card-front h2 { font-size: 17px; }
+  .card-face { padding: 24px 20px; }
+  .buttons { flex-direction: column; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>SOS Flashcards</h1>
+  <div class="stats">
+    <span class="correct">OK: <b id="correctCount">0</b></span>
+    <span class="wrong">Znovu: <b id="wrongCount">0</b></span>
+    <span class="remaining">Zbývá: <b id="remainCount">0</b></span>
+  </div>
+</div>
+
+<div class="container" id="container">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="category-tag" id="catTag"></div>
+  <div class="card-wrapper" id="cardWrapper">
+    <div class="card" id="card">
+      <div class="card-face card-front" id="cardFront">
+        <h2 id="questionText"></h2>
+        <div class="hint">klikni pro odpoved</div>
+      </div>
+      <div class="card-face card-back" id="cardBack" style="display:none;">
+        <div class="answer" id="answerText"></div>
+      </div>
+    </div>
+  </div>
+  <div class="buttons" id="buttons">
+    <button class="btn btn-flip" id="btnFlip">Otocit</button>
+    <button class="btn btn-correct" id="btnCorrect">Umim</button>
+    <button class="btn btn-wrong" id="btnWrong">Neumim</button>
+  </div>
+</div>
+
+<div class="done" id="doneScreen" style="display:none;">
+  <h2>Hotovo!</h2>
+  <p id="doneStats"></p>
+  <button class="btn-reset-big" id="btnResetBig">Znovu</button>
+</div>
+
+<button class="btn-reset" id="btnReset">Reset</button>
+
+<script>
+const ALL_CARDS = [{"cat": "Firewall, NAT, konfigurace sítě", "q": "Co je to defaultní politika?", "a": "<p><b>Výchozí akce</b> řetězce v iptables — co se stane s paketem, pokud na něj nesedne žádné pravidlo.</p>\n<p>Nastavuje se parametrem <code>-P</code>:</p>\n<pre>iptables -P INPUT DROP\niptables -P OUTPUT ACCEPT</pre>\n<ul><li><b>Default DROP</b> (whitelist) — bezpečnější</li><li><b>Default ACCEPT</b> (blacklist) — vše povoleno</li></ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">-P</span> = policy, nastavuje výchozí akci řetězce.</li>\n<li><span class=\"term\">řetězec (chain)</span> = INPUT (příchozí), OUTPUT (odchozí), FORWARD (průchozí).</li></ul></div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Co znamená MASQUERADE u překladu síťových adres?", "a": "<p>Speciální typ <b>SNAT</b>, kde se zdrojová adresa přepíše na IP výstupního rozhraní — <b>dynamicky</b>. Ideální pro rozhraní s měnící se IP (DHCP).</p>\n<div class=\"note\"><b>Termíny:</b> <span class=\"term\">SNAT</span> = Source NAT. <span class=\"term\">DHCP</span> = dynamické přidělování IP.</div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Defunujte základní vlastnosti paketu, které ho definují ve firewalu", "a": "<p>Paket firewall identifikuje podle těchto atributů:</p>\n<ul>\n<li><b>Zdrojová a cílová IP adresa</b></li>\n<li><b>Protokol</b> — TCP / UDP / ICMP</li>\n<li><b>Zdrojový a cílový port</b> (u TCP/UDP)</li>\n<li><b>Rozhraní</b> — přes které paket vstoupil (<code>-i</code>) nebo vystoupí (<code>-o</code>)</li>\n<li><b>Stav spojení</b> — NEW, ESTABLISHED, RELATED, INVALID</li>\n<li><b>TCP flagy</b> (SYN, ACK, FIN…) — u TCP paketů</li>\n</ul>\n<p>Podle kombinace těchto vlastností firewall rozhoduje o akci (ACCEPT/DROP/REJECT).</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">-i / -o</span> = vstupní / výstupní rozhraní (síťová karta).</li>\n<li><span class=\"term\">NEW</span> = nové spojení, <span class=\"term\">ESTABLISHED</span> = již navázané, <span class=\"term\">RELATED</span> = související.</li>\n<li><span class=\"term\">SYN/ACK/FIN</span> = TCP flagy pro navázání / potvrzení / ukončení spojení.</li></ul></div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Jak je možné vypsat aktuální pravidla firewalu", "a": "<p><code>iptables -L -v -n</code></p>\n<ul><li><code>-L</code> list</li><li><code>-v</code> verbose (čítače paketů)</li><li><code>-n</code> numerické IP/porty (bez DNS)</li></ul>\n<p>Pro konkrétní tabulku: <code>iptables -t nat -L -v -n</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">-L</span> = list (vypsat pravidla).</li>\n<li><span class=\"term\">-v</span> = verbose (počty paketů/bajtů).</li>\n<li><span class=\"term\">-n</span> = numeric (IP a porty číselně, bez DNS překladu).</li>\n<li><span class=\"term\">-t nat</span> = pracuj s tabulkou nat místo výchozí filter.</li></ul></div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Jak změnit defaultní politiku bez parametru <code>-P</code>?", "a": "<p>Přidat <b>catch-all pravidlo na konec řetězce</b>:</p>\n<pre>iptables -A INPUT -j DROP</pre>\n<p>Všechno co neprošlo předchozími ACCEPT pravidly se zachytí. Rozdíl: catch-all jde vypsat a smazat, policy je „poslední instance\".</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">-A</span> = append, přidá pravidlo na konec řetězce.</li>\n<li><span class=\"term\">-j</span> = jump, akce (ACCEPT/DROP/REJECT).</li>\n<li><span class=\"term\">catch-all</span> = pravidlo bez filtrů, chytí vše co předchozí nepustila.</li></ul></div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Jak si vypíšu aktuální pravidla v tabulce filter?", "a": "<p><code>iptables -L -v -n</code> (filter je výchozí).</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">tabulka filter</span> = výchozí tabulka iptables. Obsahuje INPUT/OUTPUT/FORWARD.</div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Jaké informace obsahuje hlavička paketu?", "a": "<p>IP hlavička: zdrojová/cílová IP, protokol, TTL, checksum, délka.</p>\n<p>TCP/UDP: zdrojový/cílový port, sekvenční čísla (TCP), flagy (SYN/ACK/FIN).</p>\n<div class=\"note\"><b>Termíny:</b> <span class=\"term\">TTL</span> = Time To Live, počet routerů. <span class=\"term\">checksum</span> = kontrolní součet.</div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Jaké parametry lze použít pro popis paketu v iptables?", "a": "<ul>\n<li><code>-s IP</code> zdrojová, <code>-d IP</code> cílová</li>\n<li><code>-p tcp|udp|icmp</code> protokol</li>\n<li><code>--sport PORT</code> / <code>--dport PORT</code></li>\n<li><code>-i eth0</code> / <code>-o eth0</code> rozhraní</li>\n<li><code>-m state --state ESTABLISHED,RELATED</code> stav</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">-s / -d</span> = source / destination IP.</li>\n<li><span class=\"term\">-p</span> = protocol (tcp, udp, icmp).</li>\n<li><span class=\"term\">--sport / --dport</span> = zdrojový / cílový port.</li>\n<li><span class=\"term\">-i / -o</span> = vstupní / výstupní rozhraní.</li>\n<li><span class=\"term\">-m state</span> = match modul pro sledování stavu spojení.</li></ul></div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Jaký je rozdíl mezi DROP a REJECT", "a": "<ul>\n<li><b>DROP</b> — paket tiše zahodí, odesílatel čeká na timeout</li>\n<li><b>REJECT</b> — zamítne + pošle ICMP odpověď (port unreachable)</li>\n</ul>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">ICMP</span> = řídicí protokol sítě (ping, chybové hlášky). REJECT pošle ICMP zprávu odesílateli.</div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Jaký je standardní konfigurační soubor pro nastavení síťových interface v OS Debian", "a": "<p><code>/etc/network/interfaces</code> (+ případně <code>/etc/network/interfaces.d/</code>).</p>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Který parametr v hlavičcce paketu změní služba SNAT", "a": "<p><b>Zdrojovou IP adresu</b> (<code>source IP</code>).</p>\n<p>SNAT přepíše zdrojovou IP z privátní na veřejnou IP routeru. Odpověď přijde na veřejnou, router přes conntrack ví komu ji v LAN doručit.</p>\n<p>Dodatečně často mění i <b>zdrojový port</b> (port translation).</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">SNAT</span> = Source NAT, přepis zdrojové adresy v tabulce nat/POSTROUTING.</li>\n<li><span class=\"term\">conntrack</span> = sledování spojení v kernelu — pamatuje si kdo kam poslal, aby odpovědi doručil správně.</li></ul></div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Na co je třeba si dát pozor po zadání příkazu \"iptables -F\"", "a": "<p><code>iptables -F</code> (flush) <b>vymaže pravidla</b>, ale <b>nezmění default policy</b>!</p>\n<p>Scénář: pokud máš <code>-P INPUT DROP</code> a pravidla povolují SSH — po flush pravidla zmizí, policy zůstane DROP → <b>okamžitě přijdeš o SSH přístup</b>.</p>\n<p>Bezpečně: před flush nastav <code>-P INPUT ACCEPT</code>, nebo použij cron co automaticky obnoví pravidla.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">-F</span> = flush, vymaže všechna pravidla z řetězců.</li>\n<li><span class=\"term\">-P</span> = policy, výchozí akce — flush ji nezmění!</li></ul></div>"}, {"cat": "Firewall, NAT, konfigurace sítě", "q": "Stručně popište co je NAT", "a": "<p><span class=\"term\">NAT</span> (Network Address Translation) = překlad síťových adres. Umožňuje:</p>\n<ul>\n<li>Sdílení jedné veřejné IP více zařízeními v LAN</li>\n<li>Skrytí vnitřní topologie</li>\n<li>Port forwarding (DNAT)</li>\n</ul>\n<p>Řeší nedostatek IPv4 adres.</p>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Co je potřeba upravit pro nejjednodušší funkční konfigurací ISC DHCP serveru?", "a": "<p>Dva soubory:</p>\n<ol>\n<li><b><code>/etc/default/isc-dhcp-server</code></b> — nastavit rozhraní: <code>INTERFACESv4=\"eth0\"</code></li>\n<li><b><code>/etc/dhcp/dhcpd.conf</code></b> — definovat subnet:\n<pre>subnet 192.168.1.0 netmask 255.255.255.0 {\n  range 192.168.1.100 192.168.1.200;\n  option routers 192.168.1.1;\n  option domain-name-servers 8.8.8.8;\n}</pre></li>\n</ol>\n<p>Pak <code>systemctl restart isc-dhcp-server</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">INTERFACESv4</span> = na kterém síťovém rozhraní DHCP server poslouchá.</li>\n<li><span class=\"term\">subnet</span> = definice podsítě.</li>\n<li><span class=\"term\">range</span> = rozsah IP adres k přidělení.</li>\n<li><span class=\"term\">option routers</span> = výchozí brána pro klienty.</li>\n<li><span class=\"term\">option domain-name-servers</span> = DNS server pro klienty.</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Co je zapotřebí nastavit na klientské a serverové straně pro sdílení souborů prostřednictvím protokolu NFS", "a": "<p><b>Server:</b></p>\n<ol>\n<li>Instalace <code>nfs-kernel-server</code></li>\n<li>V <code>/etc/exports</code>: <code>/srv/data 192.168.1.0/24(rw,sync,no_subtree_check)</code></li>\n<li><code>exportfs -ra</code> + spustit službu</li>\n</ol>\n<p><b>Klient:</b></p>\n<ol>\n<li>Instalace <code>nfs-common</code></li>\n<li><code>mount -t nfs server:/srv/data /mnt/data</code></li>\n<li>Pro trvalé připojení do <code>/etc/fstab</code></li>\n</ol>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">nfs-kernel-server</span> = balíček NFS serveru.</li>\n<li><span class=\"term\">/etc/exports</span> = seznam sdílených složek (co, komu, s jakými právy).</li>\n<li><span class=\"term\">rw</span> = čtení i zápis. <span class=\"term\">sync</span> = zápis potvrzen až na disku.</li>\n<li><span class=\"term\">exportfs -ra</span> = <code>-r</code> re-export, <code>-a</code> all — znovu načte /etc/exports.</li>\n<li><span class=\"term\">nfs-common</span> = balíček NFS klienta.</li>\n<li><span class=\"term\">mount -t nfs</span> = <code>-t</code> typ filesystemu (nfs).</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Co je zapotřebí udělat, aby server Apache2 povolil provoz HTTPs", "a": "<ol>\n<li><code>a2enmod ssl</code></li>\n<li>Získat certifikát (Let's Encrypt)</li>\n<li>Nastavit SSLEngine on, SSLCertificateFile, SSLCertificateKeyFile</li>\n<li><code>a2ensite default-ssl</code></li>\n<li>Restart Apache</li>\n</ol>\n<div class=\"note\"><b>Termíny:</b> <span class=\"term\">SSL/TLS</span> = šifrování. <span class=\"term\">certifikát</span> = veřejný klíč + podpis CA.</div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Co znamená LAMP", "a": "<p><b>L</b>inux + <b>A</b>pache + <b>M</b>ySQL/MariaDB + <b>P</b>HP. Standardní stack pro hostování dynamických webů.</p>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Co znamená u DHCP serveru autoritativní režim?", "a": "<p>Direktiva <code>authoritative;</code> v <code>dhcpd.conf</code> říká serveru, že je <b>hlavní DHCP</b> v síti.</p>\n<p>Prakticky: když klient pošle žádost o obnovení IP, kterou server nezná (např. z jiné sítě), <b>autoritativní server pošle DHCPNAK</b> — nutí klienta požádat o novou IP.</p>\n<p>Bez autoritativního režimu by se server mlčky ignoroval a klient by používal nevalidní IP.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">authoritative</span> = direktiva v dhcpd.conf.</li>\n<li><span class=\"term\">DHCPNAK</span> = zamítavá odpověď serveru — nutí klienta požádat o novou IP.</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Detailněji popište architekturu konfigurace webového serveru Apache2", "a": "<p>Apache na Debianu má <b>modulární konfiguraci</b>:</p>\n<ul>\n<li><code>/etc/apache2/apache2.conf</code> — hlavní soubor</li>\n<li><code>mods-available/</code> + <code>mods-enabled/</code> — moduly (a2enmod)</li>\n<li><code>sites-available/</code> + <code>sites-enabled/</code> — virtual hosty (a2ensite)</li>\n<li><code>conf-available/</code> + <code>conf-enabled/</code> — fragmenty (a2enconf)</li>\n<li><code>ports.conf</code> — porty</li>\n<li><code>envvars</code> — proměnné prostředí</li>\n</ul>\n<p>Vzor <code>available</code>/<code>enabled</code> se symlinky umožňuje snadné zapínání/vypínání.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">mods-available / mods-enabled</span> = dostupné / aktivní moduly.</li>\n<li><span class=\"term\">sites-available / sites-enabled</span> = definované / aktivní weby (virtual hosty).</li>\n<li><span class=\"term\">symlink</span> = symbolický odkaz. Aktivace = vytvoření symlinku, deaktivace = smazání.</li>\n<li><span class=\"term\">ports.conf</span> = na kterých portech Apache poslouchá (80, 443).</li>\n<li><span class=\"term\">envvars</span> = proměnné prostředí (user pod kterým Apache běží apod.).</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Jak je možné otestovat, že v konfiguraci ISC DHCP Serveru není žádná chyba", "a": "<p><code>dhcpd -t -cf /etc/dhcp/dhcpd.conf</code> — syntaktická kontrola bez spuštění.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">dhcpd</span> = DHCP démon (server).</li>\n<li><span class=\"term\">-t</span> = test (kontrola syntaxe).</li>\n<li><span class=\"term\">-cf</span> = config file (cesta ke konfiguračnímu souboru).</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Jak je zabezpečen systém sdílení souborů NFS?", "a": "<p>Základně slabě. NFSv3 spoléhá na IP klienta a UID/GID mapování bez ověření.</p>\n<p>Doporučené: <b>NFSv4 s Kerberos</b> (<code>sec=krb5</code>), firewall, omezení v exports, <code>root_squash</code>.</p>\n<div class=\"note\"><b>Termíny:</b> <span class=\"term\">Kerberos</span> = autentizace přes tikety. <span class=\"term\">root_squash</span> = root klient dostane anonymní práva.</div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Jak se provádí kontrola, které složky jsou exportovány prostřednictvím NFS", "a": "<ul>\n<li><code>exportfs -v</code> — lokálně</li>\n<li><code>showmount -e [host]</code> — i vzdáleně</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">exportfs</span> = správa NFS exportů. <code>-v</code> = verbose.</li>\n<li><span class=\"term\">showmount</span> = zobrazí co server sdílí. <code>-e</code> = exports.</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Jak zkontroluji, jaké moduly aktuálně používá server Apache2", "a": "<ul>\n<li><code>apache2ctl -M</code> — načtené moduly</li>\n<li><code>a2query -m</code> — povolené moduly</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">apache2ctl -M</span> = vypíše aktuálně načtené moduly. <code>-M</code> = modules.</li>\n<li><span class=\"term\">a2query -m</span> = dotaz na povolené moduly v Debian konfiguraci.</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Jaký efekt má instalace modulu userdir na webovém serveru Apache2", "a": "<p>Uživatelé publikují web z <code>~/public_html</code>, dostupný jako <code>http://server/~user/</code>.</p>\n<p>Aktivace: <code>a2enmod userdir</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">~/public_html</span> = složka v domovském adresáři uživatele pro webový obsah.</li>\n<li><span class=\"term\">~user</span> v URL = Apache konvence pro odkaz na home uživatele.</li>\n<li><span class=\"term\">a2enmod</span> = enable module (zapne modul v Apache).</li></ul></div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Které sady systémových utilit se používají pro konfiguraci webového serveru apache2 a co tyto utility v systému dělají. Uveďte příklad", "a": "<ul>\n<li><b><code>a2enmod</code> / <code>a2dismod</code></b> — zapnout/vypnout modul</li>\n<li><b><code>a2ensite</code> / <code>a2dissite</code></b> — zapnout/vypnout vhost</li>\n<li><b><code>a2enconf</code> / <code>a2disconf</code></b> — zapnout/vypnout konfigurační fragment</li>\n<li><b><code>a2query</code></b> — dotaz co je povolené</li>\n<li><b><code>apache2ctl</code></b> — kontrola konfigu (<code>-t</code>), výpis modulů (<code>-M</code>)</li>\n</ul>\n<p>Utility pracují přes <b>symlinky</b> mezi <code>*-available</code> a <code>*-enabled</code>.</p>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Popište základní konfiguraci DHCP serveru ISC_DHCP_SERVER, kde jsou umístěny konfigurační soubory", "a": "<p><b>Umístění:</b></p>\n<ul>\n<li><code>/etc/dhcp/dhcpd.conf</code> — hlavní konfigurace</li>\n<li><code>/etc/default/isc-dhcp-server</code> — na kterém rozhraní</li>\n<li><code>/var/lib/dhcp/dhcpd.leases</code> — přidělené IP</li>\n</ul>\n<p><b>Minimální dhcpd.conf:</b></p>\n<pre>default-lease-time 600;\nmax-lease-time 7200;\nauthoritative;\n\nsubnet 192.168.1.0 netmask 255.255.255.0 {\n  range 192.168.1.100 192.168.1.200;\n  option routers 192.168.1.1;\n  option domain-name-servers 8.8.8.8;\n}</pre>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">lease</span> = zapůjčení IP na omezenou dobu.</div>"}, {"cat": "Služby OS GNU Linux / Debian", "q": "Proč se ISC DHCP server po instalaci nespustí?", "a": "<ul>\n<li>Prázdné <code>/etc/dhcp/dhcpd.conf</code> — nejsou subnety</li>\n<li>Nespecifikované rozhraní v <code>/etc/default/isc-dhcp-server</code> (<code>INTERFACESv4=</code>)</li>\n</ul>"}, {"cat": "Správa disků, RAID", "q": "Co je UUID a jak ho lze zjistit", "a": "<p><span class=\"term\">UUID</span> = unikátní identifikátor oddílu, nezávislý na pořadí zařízení.</p>\n<p>Zjištění: <code>blkid</code> nebo <code>lsblk -f</code>.</p>"}, {"cat": "Správa disků, RAID", "q": "Co je to spare disk a jak se využívá", "a": "<p>Záložní disk v pohotovosti (hot spare). Při selhání aktivního disku ho RAID <b>automaticky nahradí</b> a začne rebuild.</p>\n<p>Minimalizuje dobu v degradovaném stavu bez zásahu admina.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">hot spare</span> = zapojený ale nečinný disk, čeká v pohotovosti.</div>"}, {"cat": "Správa disků, RAID", "q": "Co zjistíme z <code>/proc/mdstat</code>?", "a": "<ul>\n<li>Seznam aktivních RAID polí</li>\n<li>Typ RAIDu a disky v poli</li>\n<li>Stav (active, degraded, recovering)</li>\n<li>Progress rebuildu s odhadem času</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">/proc/mdstat</span> = virtuální soubor s real-time stavem RAID polí.</li>\n<li><span class=\"term\">degraded</span> = pole jede s méně disky než má.</li>\n<li><span class=\"term\">recovering</span> = probíhá rebuild na nový disk.</li></ul></div>"}, {"cat": "Správa disků, RAID", "q": "Jak lze na první pohled rozlišit primární a rozšířený oddíl", "a": "<p>Podle <b>čísla oddílu</b> v názvu:</p>\n<ul>\n<li><b>1–4</b> — primární nebo rozšířený</li>\n<li><b>5 a výš</b> — logický (uvnitř rozšířeného)</li>\n</ul>\n<p>V <code>fdisk -l</code> se u rozšířeného zobrazí typ <code>Extended</code>, u logického <code>Linux</code>.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">fdisk -l</span> = vypíše tabulku oddílů na disku. <code>-l</code> = list.</div>"}, {"cat": "Správa disků, RAID", "q": "Jak se provede kontrola stavu softwarového RAID", "a": "<ul>\n<li><code>cat /proc/mdstat</code> — stručný přehled</li>\n<li><code>mdadm --detail /dev/md0</code> — detaily konkrétního pole</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">mdadm</span> = nástroj pro správu SW RAIDu.</li>\n<li><span class=\"term\">--detail</span> = podrobnosti o poli (stav, disky, UUID, rebuild progress).</li></ul></div>"}, {"cat": "Správa disků, RAID", "q": "Jaká jsou omezení při používání bootování pomocí BIOS", "a": "<ul>\n<li>Pracuje s <b>MBR</b> → max 4 primární oddíly. BIOS neumí GPT — čte pouze první sektor disku (MBR), nic jiného nezná.</li>\n<li>Bootovací kód v MBR má jen <b>446 B</b> — celý bootloader (GRUB) se tam nevejde, proto se používá vícestupňový boot (stage1 → stage1.5 → stage2), kde stage1 jen řekne „načti zbytek odsud\". Přerušení řetězce = nenabootuje.</li>\n<li>Podpora disků jen do <b>2 TB</b> (MBR adresuje sektory 32bit číslem).</li>\n<li>Spouští se v 16bit real mode → omezený přístup k HW.</li>\n</ul>\n<div class=\"note\"><b>Pozn.:</b> nové PC nemají BIOS ale <b>UEFI</b>. „Legacy BIOS\" v nastavení moderních desek je jen emulace (CSM) pro zpětnou kompatibilitu.</div>"}, {"cat": "Správa disků, RAID", "q": "Jaké informace se nacházejí v MBR", "a": "<p><span class=\"term\">MBR</span> = první sektor disku (512 B):</p>\n<ul>\n<li><b>Bootloader</b> (446 B) — kód pro zavedení OS</li>\n<li><b>Tabulka oddílů</b> (64 B) — max 4 primární</li>\n<li><b>Magic number</b> (2 B, <code>0x55AA</code>) — signatura pro BIOS</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b> <span class=\"term\">bootloader</span> = program který zavede kernel (GRUB). <span class=\"term\">BIOS</span> = firmware na desce.</div>"}, {"cat": "Správa disků, RAID", "q": "Jaký je rozdíl mezi /dev/sdb1 a /dev/md1. Co se vyskytuje ve složce /dev", "a": "<ul>\n<li><code>/dev/sdb1</code> — 1. oddíl na 2. fyzickém SATA/SCSI disku</li>\n<li><code>/dev/md1</code> — 2. RAID pole (<code>md</code> = multiple devices)</li>\n</ul>\n<p><span class=\"term\">/dev</span> obsahuje <b>speciální soubory reprezentující zařízení</b>: disky (<code>sda</code>, <code>nvme0n1</code>), terminály (<code>tty1</code>, <code>pts/0</code>), RAID (<code>md0</code>), pseudo-zařízení (<code>null</code>, <code>zero</code>, <code>random</code>).</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">device file</span> = soubor reprezentující zařízení.</div>"}, {"cat": "Správa disků, RAID", "q": "Jaký je rozdíl mezi bootování pomocí BIOS a UEFI?", "a": "<ul>\n<li><b>BIOS</b> — starý firmware, 16bit, MBR, limit 2 TB, 4 primární oddíly</li>\n<li><b>UEFI</b> — moderní, 32/64bit, GPT, bez 2 TB limitu, 128 oddílů, GUI, Secure Boot, rychlejší</li>\n</ul>\n<p>UEFI má Legacy/CSM režim pro emulaci BIOS.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">Secure Boot</span> = UEFI spustí jen podepsané bootloadery (ochrana proti bootkitům).</div>"}, {"cat": "Správa disků, RAID", "q": "Jaký souborový systém je v současnosti v OS Linux nejpoužívanější, jmenujte některé z možných voleb tohoto FS", "a": "<p>Nejčastěji <b>ext4</b> (Debian default).</p>\n<p>Další: ext3, ext2, XFS, Btrfs, ZFS, F2FS. Pro odkládací prostor <b>swap</b>.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">swap</span> = odkládací prostor na disku.</div>"}, {"cat": "Správa disků, RAID", "q": "Jakým parametrem příkazu mount připojíme veškeré disky z konfigurace fstab?", "a": "<p><code>mount -a</code></p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">-a</span> = all, připojí vše z /etc/fstab co ještě není připojené.</div>"}, {"cat": "Správa disků, RAID", "q": "Mám k dispozici 5 disků o kapacitě 1TB, jaký RAID z nich můžu sestavit a jaké budou jeho parametry", "a": "<ul>\n<li><b>RAID 0</b> — 5 TB, bez ochrany</li>\n<li><b>RAID 1</b> — 1 TB (mirror všech 5), plýtvání</li>\n<li><b>RAID 5</b> — 4 TB (4 data + 1 parita), přežije 1 výpadek</li>\n<li><b>RAID 5 + spare</b> — 3 TB, 1 výpadek + auto rebuild</li>\n<li><b>RAID 6</b> — 3 TB (3 data + 2 parity), přežije 2 výpadky</li>\n<li><b>RAID 10</b> — nelze (potřebuje sudý počet)</li>\n</ul>\n<p>Nejčastější volba: <b>RAID 5 se spare</b> nebo <b>RAID 6</b>.</p>"}, {"cat": "Správa disků, RAID", "q": "Po restartu se RAID přejmenuje z md0 na md127, jak tento problém vyřešit pokud chci raid mountovat po startu", "a": "<pre>mdadm --detail --scan &gt;&gt; /etc/mdadm/mdadm.conf\nupdate-initramfs -u</pre>\n<p>První zapíše definici pole. Druhý ji dostane do initramfs.</p>\n<div class=\"note\"><b>Termíny:</b> <span class=\"term\">initramfs</span> = dočasný root FS pro start kernelu. <span class=\"term\">-u</span> = update.</div>"}, {"cat": "Správa disků, RAID", "q": "Ověření <code>/etc/fstab</code>?", "a": "<p><code>mount -a</code> před restartem. Chyby vypíše. Alternativa <code>findmnt --verify</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">mount -a</span> = pokusí se připojit vše z fstab — chyby ukáže.</li>\n<li><span class=\"term\">findmnt --verify</span> = syntaktická kontrola fstab bez mountování.</li></ul></div>"}, {"cat": "Správa disků, RAID", "q": "Vysvětlete pojem diskový oddíl, co je primární a rozšířený oddíl", "a": "<p><span class=\"term\">Diskový oddíl</span> = logicky oddělená část fyzického disku.</p>\n<ul>\n<li><b>Primární</b> — v MBR, max 4, bootovatelný</li>\n<li><b>Rozšířený</b> — kontejner pro logické oddíly (obchází limit 4)</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b> <span class=\"term\">MBR</span> = max 4 oddíly, 2 TB. <span class=\"term\">GPT</span> = moderní, 128 oddílů.</div>"}, {"cat": "Správa disků, RAID", "q": "Vysvětlete princip RAID1. Způsob zabezpečení dat a vliv na rychlost čtení a zápisu", "a": "<p><b>Mirror</b> — každý zápis jde na všechny disky. Všechny mají identická data.</p>\n<ul>\n<li><b>Zabezpečení</b>: přežije výpadek všech disků kromě jednoho</li>\n<li><b>Čtení</b>: rychlejší (paralelně z obou)</li>\n<li><b>Zápis</b>: o něco pomalejší (zápis na všechny současně)</li>\n<li><b>Kapacita</b>: jen jednoho disku</li>\n<li><b>Minimum</b>: 2 disky</li>\n</ul>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">mirror</span> = zrcadlení, každý zápis jde na všechny disky současně.</div>"}, {"cat": "Správa disků, RAID", "q": "Vysvětlete princip RAID5. Způsob zabezpečení dat a vliv na rychlost čtení a zápisu", "a": "<p><b>Stripe + 1 parita rozprostřená</b> přes všechny disky.</p>\n<ul>\n<li><b>Zabezpečení</b>: přežije výpadek 1 disku (XOR dopočet)</li>\n<li><b>Čtení</b>: rychlé (paralelní)</li>\n<li><b>Zápis</b>: pomalejší (výpočet parity)</li>\n<li><b>Kapacita</b>: N−1 disků</li>\n<li><b>Minimum</b>: 3 disky</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">stripe</span> = data rozdělená na kousky přes více disků (rychlost).</li>\n<li><span class=\"term\">parita</span> = kontrolní součet (XOR) rozprostřený přes disky.</li>\n<li><span class=\"term\">XOR</span> = logická operace, ze které lze dopočítat chybějící data.</li></ul></div>"}, {"cat": "Správa disků, RAID", "q": "Vysvětlete princip RAID6. Způsob zabezpečení dat a vliv na rychlost čtení a zápisu", "a": "<p><b>Stripe + 2 parity</b> rozprostřené přes všechny disky.</p>\n<ul>\n<li><b>Zabezpečení</b>: přežije výpadek <b>2 disků současně</b></li>\n<li><b>Čtení</b>: rychlé</li>\n<li><b>Zápis</b>: pomalejší než RAID 5</li>\n<li><b>Kapacita</b>: N−2 disků</li>\n<li><b>Minimum</b>: 4 disky</li>\n</ul>\n<p>Preferováno pro velká pole — při rebuildu (dny) druhý výpadek není nepravděpodobný.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">dvojitá parita</span> = dvě nezávislé parity (XOR + Reed-Solomon), umožňují obnovit data i při výpadku 2 disků.</div>"}, {"cat": "Startovací skripty, CRON", "q": "Co je to měká a tvrdá závislost jednotky a kde je definována?", "a": "<p>Obě se definují v sekci <code>[Unit]</code> unit souboru:</p>\n<ul>\n<li><b>Tvrdá</b> = <code>Requires=</code> — když závislost spadne, spadne i tahle služba</li>\n<li><b>Měkká</b> = <code>Wants=</code> — pokud závislost selže, naše služba běží dál</li>\n</ul>\n<p>V praxi se používá častěji <code>Wants=</code> — bezpečnější.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">[Unit]</span> = sekce unit souboru pro popis a závislosti.</li>\n<li><span class=\"term\">Requires=</span> = tvrdá závislost, pád závislosti = pád služby.</li>\n<li><span class=\"term\">Wants=</span> = měkká závislost, pád závislosti nevadí.</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "Co je to relativní a absolutní cesta k souboru?", "a": "<ul>\n<li><b>Absolutní</b> — od rootu, začíná <code>/</code>. Např. <code>/home/user/file.txt</code></li>\n<li><b>Relativní</b> — z aktuálního adresáře. <code>./file.txt</code>, <code>../soubor.txt</code></li>\n</ul>"}, {"cat": "Startovací skripty, CRON", "q": "Co vypíše: <code>if ls /neexistujici_slozka; then echo A; else echo B; fi</code>?", "a": "<p>Vypíše <b>B</b> (plus chybová hláška z <code>ls</code>).</p>\n<p><code>if</code> vyhodnocuje návratový kód příkazu. <code>ls</code> na neexistující složku selže (nenulový exit) → <code>else</code> větev.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">exit code</span> = návratový kód. 0 = úspěch, != 0 = chyba. <code>if</code> bere 0 jako „true\".</div>"}, {"cat": "Startovací skripty, CRON", "q": "Co vypíše: <code>ls /mnt &amp;&amp; echo A || echo B</code>?", "a": "<ul>\n<li>Pokud <code>ls /mnt</code> uspěje → <b>A</b></li>\n<li>Pokud selže → <b>B</b></li>\n</ul>\n<p><code>&amp;&amp;</code> spustí další příkaz jen při úspěchu, <code>||</code> jen při selhání.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">/mnt</span> = standardní adresář pro dočasné mounty. Běžně existuje (prázdný) → <b>A</b>.</div>"}, {"cat": "Startovací skripty, CRON", "q": "Co znamená <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code>?", "a": "<ul>\n<li><code>&gt;</code> — přesměrovat <b>stdout</b> do souboru, <b>přepsat</b></li>\n<li><code>&gt;&gt;</code> — přesměrovat stdout, <b>připojit</b> na konec</li>\n<li><code>2&gt;</code> — přesměrovat <b>stderr</b> do souboru</li>\n</ul>\n<p>Kombo: <code>prikaz &gt; log.txt 2&gt;&amp;1</code> — stdout i stderr do jednoho souboru.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">stderr</span> = standardní chybový výstup (fd 2).</div>"}, {"cat": "Startovací skripty, CRON", "q": "Do které složky se standardně umísťují uživatelem vytvořené jednotky?", "a": "<p><code>/etc/systemd/system/</code> — má nejvyšší prioritu, přepisuje unity z balíčků (<code>/lib/systemd/system/</code>).</p>\n<p>Po vytvoření: <code>systemctl daemon-reload</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">/etc/systemd/system/</span> = pro vlastní/upravené unity.</li>\n<li><span class=\"term\">/lib/systemd/system/</span> = pro unity z balíčků (needitovat).</li>\n<li><span class=\"term\">daemon-reload</span> = přečte znovu unit soubory po změně.</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "Jak ověříte, že se služba bude spouštět po startu?", "a": "<p><code>systemctl is-enabled nazev-sluzby</code> — vrátí <code>enabled</code> / <code>disabled</code> / <code>static</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">enabled</span> = spustí se po startu (má symlink).</li>\n<li><span class=\"term\">disabled</span> = nespustí se po startu.</li>\n<li><span class=\"term\">static</span> = nemá [Install], nelze enablovat.</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "Jak se dá v BASH použít výstup jednoho programu jako parametr programu jiného", "a": "<p><b>Command substitution</b> — obalení <code>$(...)</code> nebo zpětné uvozovky.</p>\n<pre>echo \"Dnes je $(date +%A)\"\nmkdir /backup/$(hostname)-$(date +%F)</pre>\n<p>Shell spustí vnitřní příkaz a výstup vloží na to místo.</p>\n<div class=\"note\"><b>Termín:</b> <span class=\"term\">$(...)</span> = command substitution. Shell spustí příkaz uvnitř a nahradí to jeho výstupem.</div>"}, {"cat": "Startovací skripty, CRON", "q": "Jak se řeší závislosti jednotek pro systemd?", "a": "<p>V sekci <code>[Unit]</code>:</p>\n<ul>\n<li><code>Requires=</code> — tvrdá závislost</li>\n<li><code>Wants=</code> — měkká závislost</li>\n<li><code>After=</code> — pořadí spouštění</li>\n<li><code>Before=</code> — opačné pořadí</li>\n</ul>"}, {"cat": "Startovací skripty, CRON", "q": "Jak spustíte službu jednorázově bez její aktivace při startu?", "a": "<p><code>systemctl start nazev-sluzby</code></p>\n<p><code>start</code> službu pustí <b>teď</b>, ale nevytvoří symlink → po restartu se nespustí.</p>\n<p>Pro obojí naráz: <code>systemctl enable --now</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">start</span> = spustí teď, ale po restartu ne.</li>\n<li><span class=\"term\">enable</span> = spustí se po startu, ale teď ne.</li>\n<li><span class=\"term\">enable --now</span> = obojí najednou.</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "Jak zjistíte v jakém stavu je služba?", "a": "<p><code>systemctl status nazev-sluzby</code> — stav (active/inactive/failed), PID, uptime, logy.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">active</span> = běží. <span class=\"term\">inactive</span> = neběží. <span class=\"term\">failed</span> = spadla.</li>\n<li><span class=\"term\">PID</span> = Process ID, číslo procesu.</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "Jak zjistíte zdali bude služba spuštěna po startu systému", "a": "<p><code>systemctl is-enabled nazev-sluzby</code> — vrátí <code>enabled</code> pokud má symlink v targetu.</p>"}, {"cat": "Startovací skripty, CRON", "q": "Jak změníte stav služby na „disabled\" pomocí systemctl?", "a": "<p><code>systemctl disable nazev-sluzby</code> — odstraní symlink z targetu.</p>\n<p>S okamžitým zastavením: <code>systemctl disable --now nazev-sluzby</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">disable</span> = odstraní symlink z targetu (nespustí se po startu).</li>\n<li><span class=\"term\">--now</span> = navíc službu okamžitě zastaví.</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "Jaký je rozdíl mezi uživatelským a systémovým crontabem", "a": "<ul>\n<li><b>Uživatelský</b>: <code>crontab -e</code>, <code>/var/spool/cron/crontabs/</code>, <b>bez pole uživatele</b>, běží pod vlastníkem</li>\n<li><b>Systémový</b>: <code>/etc/crontab</code>, <code>/etc/cron.d/*</code>, <b>s polem uživatele</b></li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">/var/spool/cron/crontabs/</span> = kde leží uživatelské crontaby. Needitovat přímo, vždy přes <code>crontab -e</code>.</li>\n<li><span class=\"term\">pole uživatele</span> = 6. pole v systémovém crontabu (mezi časem a příkazem) určující pod kým úloha poběží.</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "K čemu znak <code>|</code> (pipe)?", "a": "<p>Propojuje stdout jednoho příkazu se stdin dalšího.</p>\n<pre>ls -la | grep txt | wc -l</pre>"}, {"cat": "Startovací skripty, CRON", "q": "K čemu <code>/etc/cron.daily</code> a <code>/etc/cron.d</code>?", "a": "<ul>\n<li><code>/etc/cron.daily</code> — skripty se automaticky spouští 1× denně</li>\n<li><code>/etc/cron.d</code> — adresář pro systémové crontab soubory, každý řádek má pole uživatele</li>\n</ul>"}, {"cat": "Startovací skripty, CRON", "q": "Kde je chyba: <code>for i in \"1 2 3 4\"; do mkdir $i; done</code>?", "a": "<p>Chyba je v <b>uvozovkách kolem seznamu</b>. BASH bere <code>\"1 2 3 4\"</code> jako <b>jeden řetězec</b>, takže cyklus proběhne jednou a pokusí se vytvořit složku „1 2 3 4\".</p>\n<p><b>Správně:</b></p>\n<pre>for i in 1 2 3 4; do mkdir $i; done</pre>\n<p>Bez uvozovek BASH rozdělí hodnoty podle mezery a cyklus proběhne 4×.</p>"}, {"cat": "Startovací skripty, CRON", "q": "Na serveru linedu.vsb.cz zjistěte kolik složek je v souboru /home/*", "a": "<pre>ls -ld /home/*/ | wc -l</pre>\n<p>Lomítko za hvězdičkou omezí výpis jen na adresáře. <code>wc -l</code> spočítá řádky.</p>\n<p>Alternativa:</p>\n<pre>find /home -maxdepth 1 -type d | wc -l</pre>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">ls -ld</span> = <code>-l</code> long format, <code>-d</code> vypiš info o adresáři (ne jeho obsah).</li>\n<li><span class=\"term\">wc -l</span> = word count, <code>-l</code> počítá řádky.</li>\n<li><span class=\"term\">find -maxdepth 1 -type d</span> = hledej jen adresáře (<code>-type d</code>) v první úrovni (<code>-maxdepth 1</code>).</li></ul></div>"}, {"cat": "Startovací skripty, CRON", "q": "V OS Linux vyhledejte složku s konfigurací libovolné služby v systemd a popište základní tři sekce v konfiguračním souboru", "a": "<p><b>Jak najít:</b></p>\n<pre>ls /lib/systemd/system/       # unity z balíčků\nls /etc/systemd/system/       # vlastní/upravené unity</pre>\n<p>Nebo konkrétní službu: <code>systemctl cat apache2</code> — vypíše cestu i obsah.</p>\n<p>Příklad: <code>/lib/systemd/system/ssh.service</code></p>\n<p><b>Tři sekce:</b></p>\n<ul>\n<li><code>[Unit]</code> — popis, závislosti (<code>Description=</code>, <code>After=</code>, <code>Requires=</code>, <code>Wants=</code>)</li>\n<li><code>[Service]</code> — co a jak spustit (<code>Type=</code>, <code>ExecStart=</code>, <code>User=</code>, <code>Restart=</code>)</li>\n<li><code>[Install]</code> — kdy se spouští (<code>WantedBy=multi-user.target</code>). Pro <code>enable</code>.</li>\n</ul>"}, {"cat": "Startovací skripty, CRON", "q": "Zajistěte, aby se každou minutu aktualizoval soubor \"/tmp/cas.txt\", ve kterém bude uvedený aktuální čas", "a": "<p>Přidat do crontabu (<code>crontab -e</code>):</p>\n<pre>* * * * * date &gt; /tmp/cas.txt</pre>\n<p>Pět hvězdiček = každou minutu. <code>date</code> vypíše čas, <code>&gt;</code> přepíše soubor.</p>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Co je potřeba udělat pro zprovoznění diskových quot v jejich nejnovější verzi?", "a": "<p>Nejnovější je „<b>journaled quota</b>\" vestavěná v ext4 — bez <code>quotacheck</code>.</p>\n<ol>\n<li>Naformátovat s quotou: <code>mkfs.ext4 -O quota /dev/sdb</code></li>\n<li>V fstab přidat <code>usrquota,grpquota</code> (nebo <code>prjquota</code>)</li>\n<li><code>mount -a</code></li>\n<li><code>quotaon -v /mnt</code></li>\n<li><code>setquota</code> nebo <code>edquota</code> pro uživatele</li>\n</ol>\n<p>Staré řešení: quota soubory přes <code>quotacheck -cugm</code>.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">mkfs.ext4 -O quota</span> = formátovat s vestavěnou kvóta podporou. <code>-O</code> = zapnout feature.</li>\n<li><span class=\"term\">usrquota / grpquota</span> = volby v fstab pro uživatelské / skupinové kvóty.</li>\n<li><span class=\"term\">quotaon -v</span> = zapne vynucování kvót. <code>-v</code> = verbose.</li>\n<li><span class=\"term\">setquota</span> = neinteraktivní nastavení limitů.</li>\n<li><span class=\"term\">edquota</span> = interaktivní nastavení v editoru.</li></ul></div>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Co je to domovská/primární skupina uživatele a jak poznám že se jedná a domovskou skupinu?", "a": "<p><b>Primární skupina</b> je uvedená v <code>/etc/passwd</code> na 4. pozici (GID). Je to výchozí vlastník nově vytvořených souborů.</p>\n<p>Zjistit: <code>id jmeno</code> — první skupina v seznamu <code>groups</code>.</p>\n<p>Při vytvoření uživatele <code>adduser</code> typicky vytvoří skupinu se stejným jménem jako uživatel → <b>to je domovská skupina</b>.</p>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Co znamená právo --x pro složku?", "a": "<p>Uživatel smí <b>vstoupit do složky</b> (použít ji v cestě), ale <b>nesmí její obsah vypsat</b> ani v ní nic <b>vytvořit/smazat</b>.</p>\n<p>Prakticky: pokud znáš přesné jméno souboru uvnitř, můžeš ho otevřít. Ale <code>ls</code> selže.</p>\n<div class=\"note\"><b>Termíny u složek:</b> <span class=\"term\">r</span> = vypsat obsah, <span class=\"term\">w</span> = vytvářet/mazat, <span class=\"term\">x</span> = vstupovat do ní.</div>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Jak nastavíte expiraci hesla", "a": "<ul>\n<li><code>chage -M 90 jmeno</code> — max 90 dní</li>\n<li><code>chage -l jmeno</code> — vypsat nastavení</li>\n<li><code>passwd -x 90 jmeno</code> — alternativa</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">chage</span> = change age, správa stárnutí hesel.</li>\n<li><span class=\"term\">-M</span> = maximum dní mezi změnami.</li>\n<li><span class=\"term\">-l</span> = list, vypíše aktuální nastavení.</li>\n<li><span class=\"term\">passwd -x</span> = alternativní způsob nastavení max dní.</li></ul></div>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Jak si zkontrolujete, že uživatel má nastavené quoty?", "a": "<ul>\n<li><code>quota -u jmeno</code> — konkrétní uživatel</li>\n<li><code>repquota -a</code> — report všech</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">quota -u</span> = limity a využití konkrétního uživatele.</li>\n<li><span class=\"term\">repquota -a</span> = report všech kvót na všech FS. <code>-a</code> = all.</li></ul></div>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Jak zjistíte jakých skupin je uživatel součástí", "a": "<ul>\n<li><code>groups jmeno</code></li>\n<li><code>id jmeno</code> — UID, GID, skupiny</li>\n</ul>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">groups</span> = vypíše jen seznam skupin.</li>\n<li><span class=\"term\">id</span> = vypíše UID, GID a všechny skupiny.</li></ul></div>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Jak zkontrolujete správnou funkci S bitu?", "a": "<p><span class=\"term\">SUID</span> = program běží s právy vlastníka i když ho spouští jiný uživatel.</p>\n<p><code>ls -l</code> — místo <code>x</code> vlastníka je <code>s</code>: <code>-rwsr-xr-x</code>.</p>\n<p>Test: <code>passwd</code> má SUID — uživatel si mění heslo v <code>/etc/shadow</code> (patří rootovi).</p>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Jaké informace jsou obsaženy v /etc/shadow", "a": "<ul>\n<li>Jméno uživatele</li>\n<li>Hash hesla (nebo <code>!</code>/<code>*</code> pro zakázáno)</li>\n<li>Datum poslední změny hesla</li>\n<li>Min/max/warn/inactive/expire dny</li>\n</ul>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Jaké jsou typy uživatelských kvót", "a": "<ul>\n<li><b>Blocks</b> — omezení velikosti dat</li>\n<li><b>Inodes</b> — omezení počtu souborů</li>\n</ul>\n<p>Obě mají navíc <b>soft</b> (s grace period) a <b>hard</b> (absolutní strop) limit.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">blocks</span> = omezení velikosti dat (KB/MB).</li>\n<li><span class=\"term\">inodes</span> = omezení počtu souborů.</li>\n<li><span class=\"term\">soft limit</span> = lze dočasně překročit (grace period).</li>\n<li><span class=\"term\">hard limit</span> = absolutní strop, nepřekročitelný.</li>\n<li><span class=\"term\">grace period</span> = doba tolerance po překročení soft limitu (typicky 7 dní).</li></ul></div>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "K čemu se používá T bit?", "a": "<p>Na adresáři zajistí, že <b>soubor smí smazat jen vlastník</b> (nebo root), i když má kdokoli právo zápisu.</p>\n<p>Typicky <code>/tmp</code>. Zobrazení: <code>drwxrwxrwt</code> — <code>t</code> místo <code>x</code> u ostatních.</p>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "K čemu se využívá soubor /etc/skel", "a": "<p>Šablona domovského adresáře. Při vytvoření uživatele (<code>useradd -m</code>) se obsah zkopíruje do jeho home. Typicky <code>.bashrc</code>, <code>.profile</code>.</p>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Kde jsou uložená hesla uživatelů?", "a": "<p><code>/etc/shadow</code> — hashovaně (SHA-512 default), čtení jen root (práva 640).</p>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Při používání utilitky adduser se korektně editují soubory, které soubory to jsou?", "a": "<ul>\n<li><code>/etc/passwd</code> — přidá řádek (jméno, UID, GID, home, shell)</li>\n<li><code>/etc/shadow</code> — přidá řádek s hashem hesla a expiračními poli</li>\n<li><code>/etc/group</code> — vytvoří primární skupinu</li>\n<li><code>/etc/gshadow</code> — stínový soubor skupin</li>\n</ul>\n<p>Navíc: vytvoří domov podle <code>/etc/skel</code> a nastaví práva.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">/etc/passwd</span> = seznam uživatelů (jméno, UID, GID, home, shell).</li>\n<li><span class=\"term\">/etc/shadow</span> = hashovaná hesla + expirace.</li>\n<li><span class=\"term\">/etc/group</span> = seznam skupin a členů.</li>\n<li><span class=\"term\">/etc/gshadow</span> = stínový soubor skupin (hesla skupin, skupinoví admini).</li></ul></div>"}, {"cat": "Uživatelé, skupiny, práva a QUOTY", "q": "Správce serveru má požadavek, aby se novým uživatelům vytvořila v domovském adresáři složka /public_html, jak to zařídíte?", "a": "<p>Přidat složku do šablony <code>/etc/skel</code>:</p>\n<pre>mkdir /etc/skel/public_html\nchmod 755 /etc/skel/public_html</pre>\n<p>Při dalším <code>useradd -m</code> / <code>adduser</code> se obsah <code>/etc/skel</code> zkopíruje do nového home automaticky.</p>\n<p>U existujících uživatelů je nutné složku vytvořit ručně.</p>\n<div class=\"note\"><b>Termíny:</b>\n<ul><li><span class=\"term\">mkdir</span> = make directory, vytvoří složku.</li>\n<li><span class=\"term\">chmod 755</span> = nastaví práva: vlastník rwx (7), skupina r-x (5), ostatní r-x (5).</li>\n<li><span class=\"term\">/etc/skel</span> = šablona — obsah se zkopíruje do home nového uživatele při vytvoření.</li></ul></div>"}];
+
+let deck = [];
+let current = null;
+let correctCount = 0;
+let wrongCount = 0;
+let totalCards = ALL_CARDS.length;
+let flipped = false;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function init() {
+  deck = shuffle([...ALL_CARDS]);
+  correctCount = 0;
+  wrongCount = 0;
+  flipped = false;
+  document.getElementById('doneScreen').style.display = 'none';
+  document.getElementById('container').style.display = 'flex';
+  document.getElementById('btnReset').style.display = 'block';
+  updateStats();
+  showNext();
+}
+
+function updateStats() {
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('wrongCount').textContent = wrongCount;
+  document.getElementById('remainCount').textContent = deck.length;
+  const pct = totalCards > 0 ? ((totalCards - deck.length) / totalCards * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function showNext() {
+  if (deck.length === 0) {
+    document.getElementById('container').style.display = 'none';
+    document.getElementById('btnReset').style.display = 'none';
+    document.getElementById('doneScreen').style.display = 'block';
+    document.getElementById('doneStats').textContent = 
+      'Spravne: ' + correctCount + ' / Spatne: ' + wrongCount + ' z ' + totalCards;
+    return;
+  }
+
+  current = deck[0];
+  flipped = false;
+  
+  document.getElementById('cardFront').style.display = 'flex';
+  document.getElementById('cardBack').style.display = 'none';
+  document.getElementById('catTag').textContent = current.cat;
+  document.getElementById('questionText').innerHTML = current.q;
+  document.getElementById('answerText').innerHTML = current.a;
+  
+  document.getElementById('btnFlip').style.display = 'block';
+  document.getElementById('btnCorrect').style.display = 'none';
+  document.getElementById('btnWrong').style.display = 'none';
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('cardFront').style.display = flipped ? 'none' : 'flex';
+  document.getElementById('cardBack').style.display = flipped ? 'flex' : 'none';
+  if (flipped) {
+    document.getElementById('btnFlip').style.display = 'none';
+    document.getElementById('btnCorrect').style.display = 'block';
+    document.getElementById('btnWrong').style.display = 'block';
+  } else {
+    document.getElementById('btnFlip').style.display = 'block';
+    document.getElementById('btnCorrect').style.display = 'none';
+    document.getElementById('btnWrong').style.display = 'none';
+  }
+}
+
+function markCorrect() {
+  deck.shift();
+  correctCount++;
+  updateStats();
+  showNext();
+}
+
+function markWrong() {
+  const card = deck.shift();
+  const pos = Math.floor(Math.random() * (deck.length - 1)) + Math.min(3, deck.length);
+  deck.splice(Math.min(pos, deck.length), 0, card);
+  wrongCount++;
+  updateStats();
+  showNext();
+}
+
+document.getElementById('cardWrapper').addEventListener('click', flipCard);
+document.getElementById('btnFlip').addEventListener('click', function(e) { e.stopPropagation(); flipCard(); });
+document.getElementById('btnCorrect').addEventListener('click', function(e) { e.stopPropagation(); markCorrect(); });
+document.getElementById('btnWrong').addEventListener('click', function(e) { e.stopPropagation(); markWrong(); });
+document.getElementById('btnReset').addEventListener('click', init);
+document.getElementById('btnResetBig').addEventListener('click', init);
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  if (e.key === 'ArrowRight' || e.key === '1') markCorrect();
+  if (e.key === 'ArrowLeft' || e.key === '2') markWrong();
+});
+
+init();
+</script>
+</body>
+</html>

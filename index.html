@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOS — VŠB</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #1B1F2E;
+  --panel:    #21263A;
+  --card:     #272D42;
+  --cardh:    #2D344D;
+  --border:   #333A56;
+  --border2:  #3E4668;
+  --c0: #8B7EFF; --c0d: rgba(139,126,255,.12);
+  --c1: #29D9A8; --c1d: rgba(41,217,168,.12);
+  --c2: #FF6685; --c2d: rgba(255,102,133,.12);
+  --c3: #FFBE45; --c3d: rgba(255,190,69,.12);
+  --c4: #45CAFF; --c4d: rgba(69,202,255,.12);
+  --text:     #E2E8FA;
+  --textsub:  #9BA5C0;
+  --muted:    #5C647E;
+  --codebg:   #181C2C;
+  --codefg:   #6EE7B0;
+  --green:    #29D9A8;
+  --red:      #FF6685;
+  --r: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── HEADER ── */
+.hdr {
+  position: sticky; top: 0; z-index: 99;
+  background: rgba(27,31,46,.9);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 52px;
+}
+.hdr-logo {
+  font-weight: 700; font-size: 1.1rem; letter-spacing: -.02em;
+  background: linear-gradient(90deg, var(--c0), var(--c1));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hdr-right { color: var(--muted); font-size: .75rem; font-family: 'JetBrains Mono', monospace; }
+
+/* ── MODE SWITCH ── */
+.mode-switch {
+  display: flex; gap: 4px; background: var(--panel); border-radius: 8px;
+  padding: 3px; border: 1px solid var(--border);
+}
+.mode-btn {
+  font-size: .78rem; font-weight: 600; padding: 5px 16px;
+  border-radius: 6px; border: none;
+  background: transparent; color: var(--muted);
+  cursor: pointer; transition: all .15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.mode-btn.active {
+  background: linear-gradient(90deg, var(--c0), var(--c1));
+  color: #fff;
+}
+.mode-btn:hover:not(.active) { color: var(--text); }
+
+/* ── HERO ── */
+.hero {
+  max-width: 820px; margin: 0 auto;
+  padding: 32px 24px 12px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+}
+.hero-title {
+  font-size: clamp(2rem,5vw,2.8rem); font-weight: 700;
+  line-height: 1.05; letter-spacing: -.03em;
+}
+.hero-title em {
+  font-style: normal;
+  background: linear-gradient(120deg, var(--c0), var(--c1));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-sub { color: var(--muted); font-size: .75rem; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+.hero-stats { display: flex; gap: 20px; flex-shrink: 0; }
+.stat-num {
+  font-size: 2rem; font-weight: 700; line-height: 1;
+  background: linear-gradient(135deg, var(--c3), var(--c2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-lbl { font-size: .68rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+/* ── CONTROLS ── */
+.controls { max-width: 820px; margin: 0 auto; padding: 12px 24px 0; }
+.search {
+  width: 100%; padding: 10px 14px 10px 38px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r); color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: .875rem;
+  outline: none; transition: border-color .15s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' fill='%235C647E' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 12px center;
+}
+.search:focus { border-color: var(--c0); }
+.search::placeholder { color: var(--muted); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tab {
+  font-size: .75rem; font-weight: 600; padding: 5px 14px;
+  border-radius: 50px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted);
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.tab:hover { color: var(--text); border-color: var(--border2); }
+.tab.active { color: #fff; border-color: transparent; }
+.tab[data-cat="all"].active  { background: linear-gradient(90deg,var(--c0),var(--c1)); }
+.tab[data-cat="0"].active    { background: var(--c0); }
+.tab[data-cat="1"].active    { background: var(--c1); color: #0a1a12; }
+.tab[data-cat="2"].active    { background: var(--c2); }
+.tab[data-cat="3"].active    { background: var(--c3); color: #1a1000; }
+.tab[data-cat="4"].active    { background: var(--c4); color: #001a22; }
+
+/* ── MAIN ── */
+.main { max-width: 820px; margin: 0 auto; padding: 20px 24px 60px; }
+
+/* ── CATEGORY ── */
+.cat-section { margin-bottom: 32px; }
+.cat-label {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.cat-pip { width: 4px; height: 20px; border-radius: 2px; flex-shrink: 0; }
+.cat-0 .cat-pip { background: var(--c0); }
+.cat-1 .cat-pip { background: var(--c1); }
+.cat-2 .cat-pip { background: var(--c2); }
+.cat-3 .cat-pip { background: var(--c3); }
+.cat-4 .cat-pip { background: var(--c4); }
+.cat-name { font-weight: 700; font-size: .95rem; letter-spacing: -.01em; }
+.cat-cnt {
+  margin-left: auto; font-size: .7rem; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 6px;
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .15s;
+}
+.card:hover { border-color: var(--border2); box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+.card.open { border-color: var(--border2); }
+
+/* ── QUESTION ROW ── */
+.q-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start; gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.q-row:hover { background: var(--cardh); }
+
+.q-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .65rem; font-weight: 600;
+  width: 30px; height: 22px;
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.cat-0 .q-num { background: var(--c0d); color: var(--c0); }
+.cat-1 .q-num { background: var(--c1d); color: var(--c1); }
+.cat-2 .q-num { background: var(--c2d); color: var(--c2); }
+.cat-3 .q-num { background: var(--c3d); color: var(--c3); }
+.cat-4 .q-num { background: var(--c4d); color: var(--c4); }
+
+.q-txt {
+  font-size: .9rem; font-weight: 600; line-height: 1.45;
+  color: var(--text); letter-spacing: -.01em;
+}
+
+.q-chevron {
+  color: var(--muted); font-size: .65rem;
+  margin-top: 4px; flex-shrink: 0;
+  transition: transform .2s;
+}
+.card.open .q-chevron { transform: rotate(90deg); color: var(--text); }
+
+/* ── ANSWER PANEL ── */
+.a-panel {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.card.open .a-panel { display: block; }
+
+.a-inner { padding: 16px 16px 16px 58px; display: flex; flex-direction: column; gap: 4px; }
+
+.a-text {
+  font-size: .875rem; line-height: 1.65;
+  color: var(--textsub);
+}
+
+.a-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .78rem; line-height: 1.65;
+  background: var(--codebg);
+  color: var(--codefg);
+  padding: 9px 14px;
+  border-radius: 6px;
+  border-left: 3px solid;
+  white-space: pre-wrap; word-break: break-all;
+  margin: 3px 0;
+}
+.cat-0 .a-code { border-color: var(--c0); }
+.cat-1 .a-code { border-color: var(--c1); }
+.cat-2 .a-code { border-color: var(--c2); }
+.cat-3 .a-code { border-color: var(--c3); }
+.cat-4 .a-code { border-color: var(--c4); }
+
+/* ── MISC ── */
+.no-results { display: none; text-align: center; padding: 48px 16px; color: var(--muted); font-size: .9rem; }
+.card.hidden { display: none; }
+
+.progress { position: fixed; bottom: 0; left: 0; right: 0; height: 3px; background: var(--border); z-index: 200; }
+.progress-fill { height: 100%; background: linear-gradient(90deg,var(--c0),var(--c1),var(--c2)); width: 0%; transition: width .08s; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.cat-section { animation: fadeUp .35s ease both; }
+.cat-section:nth-child(1){animation-delay:.04s} .cat-section:nth-child(2){animation-delay:.08s}
+.cat-section:nth-child(3){animation-delay:.12s} .cat-section:nth-child(4){animation-delay:.16s}
+.cat-section:nth-child(5){animation-delay:.20s}
+
+/* ── FLASHCARD MODE ── */
+#flashcardView { display: none; max-width: 820px; margin: 0 auto; padding: 20px 24px 60px; }
+
+.fc-controls {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; align-items: center;
+}
+.fc-select {
+  padding: 8px 14px; background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--r); color: var(--text); font-size: .85rem;
+  font-family: 'Plus Jakarta Sans', sans-serif; outline: none; cursor: pointer;
+}
+.fc-select:focus { border-color: var(--c0); }
+.fc-select option { background: var(--panel); color: var(--text); }
+
+.fc-btn {
+  padding: 8px 18px; border-radius: var(--r); border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); font-size: .82rem; font-weight: 600;
+  cursor: pointer; transition: all .15s; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.fc-btn:hover { border-color: var(--border2); background: var(--cardh); }
+.fc-btn.active { border-color: var(--c0); background: var(--c0d); color: var(--c0); }
+
+.fc-counter {
+  margin-left: auto; font-size: .78rem; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Flashcard */
+.fc-card-wrap {
+  perspective: 1000px; margin: 0 auto 24px; max-width: 680px;
+  min-height: 280px;
+}
+.fc-card {
+  position: relative; width: 100%; min-height: 280px;
+  cursor: pointer; transition: transform .5s;
+  transform-style: preserve-3d;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+
+.fc-face {
+  position: absolute; top: 0; left: 0; width: 100%; min-height: 280px;
+  backface-visibility: hidden;
+  border-radius: 12px; border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 32px 28px;
+}
+.fc-front {
+  background: var(--card);
+}
+.fc-back {
+  background: var(--panel);
+  transform: rotateY(180deg);
+  justify-content: flex-start; align-items: flex-start;
+}
+.fc-cat-badge {
+  position: absolute; top: 14px; left: 14px;
+  font-size: .68rem; font-weight: 600; padding: 3px 10px;
+  border-radius: 50px; font-family: 'JetBrains Mono', monospace;
+}
+.fc-cat-0 { background: var(--c0d); color: var(--c0); }
+.fc-cat-1 { background: var(--c1d); color: var(--c1); }
+.fc-cat-2 { background: var(--c2d); color: var(--c2); }
+.fc-cat-3 { background: var(--c3d); color: var(--c3); }
+.fc-cat-4 { background: var(--c4d); color: var(--c4); }
+
+.fc-hint {
+  position: absolute; bottom: 14px; right: 14px;
+  font-size: .68rem; color: var(--muted); font-family: 'JetBrains Mono', monospace;
+}
+.fc-question {
+  font-size: 1.1rem; font-weight: 700; text-align: center;
+  line-height: 1.5; letter-spacing: -.01em;
+}
+.fc-answer { width: 100%; display: flex; flex-direction: column; gap: 4px; padding-top: 12px; }
+
+.fc-actions {
+  display: flex; gap: 12px; justify-content: center; max-width: 680px; margin: 0 auto 32px;
+}
+.fc-action {
+  flex: 1; padding: 14px; border-radius: var(--r); border: 2px solid;
+  font-size: .9rem; font-weight: 700; cursor: pointer; transition: all .15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.fc-know {
+  border-color: var(--green); background: rgba(41,217,168,.08); color: var(--green);
+}
+.fc-know:hover { background: rgba(41,217,168,.18); }
+.fc-dontknow {
+  border-color: var(--red); background: rgba(255,102,133,.08); color: var(--red);
+}
+.fc-dontknow:hover { background: rgba(255,102,133,.18); }
+.fc-skip {
+  flex: 0.5; border-color: var(--border); background: transparent; color: var(--muted);
+}
+.fc-skip:hover { border-color: var(--border2); color: var(--text); }
+
+/* Stats */
+.fc-stats {
+  max-width: 680px; margin: 0 auto;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 24px; display: none;
+}
+.fc-stats.visible { display: block; }
+.fc-stats-title {
+  font-size: 1rem; font-weight: 700; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.fc-reset {
+  font-size: .72rem; padding: 5px 14px; border-radius: 50px;
+  border: 1px solid var(--red); background: rgba(255,102,133,.08);
+  color: var(--red); cursor: pointer; font-weight: 600;
+  font-family: 'Plus Jakarta Sans', sans-serif; transition: all .15s;
+}
+.fc-reset:hover { background: rgba(255,102,133,.2); }
+
+.fc-stat-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.fc-stat-row:last-child { border-bottom: none; }
+.fc-stat-name { font-size: .85rem; font-weight: 600; min-width: 140px; }
+.fc-stat-bar {
+  flex: 1; height: 8px; background: var(--border); border-radius: 4px;
+  overflow: hidden; display: flex;
+}
+.fc-stat-bar-know { height: 100%; background: var(--green); transition: width .3s; }
+.fc-stat-bar-dont { height: 100%; background: var(--red); transition: width .3s; }
+.fc-stat-nums {
+  font-size: .72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace;
+  min-width: 90px; text-align: right;
+}
+.fc-stat-total {
+  display: flex; gap: 24px; padding: 14px 0 4px;
+  border-top: 1px solid var(--border); margin-top: 8px;
+}
+.fc-stat-total-item { text-align: center; }
+.fc-stat-total-num { font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.fc-stat-total-lbl { font-size: .68rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.fc-stat-total-num.green { color: var(--green); }
+.fc-stat-total-num.red { color: var(--red); }
+.fc-stat-total-num.muted { color: var(--muted); }
+
+.fc-done {
+  text-align: center; padding: 60px 20px; display: none;
+}
+.fc-done.visible { display: block; }
+.fc-done-icon { font-size: 3rem; margin-bottom: 12px; }
+.fc-done-text { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.fc-done-sub { font-size: .85rem; color: var(--muted); }
+
+@media(max-width:560px){
+  .hero{flex-direction:column;align-items:flex-start;padding:20px 16px 8px}
+  .main,.controls,#flashcardView{padding-left:16px;padding-right:16px}
+  .hdr{padding:0 16px}
+  .a-inner{padding-left:16px}
+  .fc-actions{flex-direction:column}
+  .fc-action{flex:auto}
+  .mode-switch{order:-1}
+  .fc-stat-row{flex-wrap:wrap}
+  .fc-stat-name{min-width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-logo">SOS</div>
+  <div class="mode-switch">
+    <button class="mode-btn active" data-mode="list">Otazky</button>
+    <button class="mode-btn" data-mode="flash">Flashcards</button>
+  </div>
+  <div class="hdr-right">VŠB-TUO · seidl.cs.vsb.cz/sosq</div>
+</header>
+
+<!-- LIST MODE -->
+<div id="listView">
+  <div class="hero">
+    <div>
+      <div class="hero-title">Ustni<br><em>zkouska</em></div>
+      <div class="hero-sub">// klikni na otazku → zobrazi se odpoved</div>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num" id="totalQ">0</div>
+        <div class="stat-lbl">otazek</div>
+      </div>
+      <div>
+        <div class="stat-num">5</div>
+        <div class="stat-lbl">kategorii</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input class="search" id="search" type="text" placeholder="Hledat otazku nebo odpoved…" autocomplete="off">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">Vse</button>
+      <button class="tab" data-cat="0">CRON</button>
+      <button class="tab" data-cat="1">RAID</button>
+      <button class="tab" data-cat="2">Uzivatele</button>
+      <button class="tab" data-cat="3">Firewall</button>
+      <button class="tab" data-cat="4">Sluzby</button>
+    </div>
+  </div>
+
+  <main class="main" id="main"></main>
+  <div class="no-results" id="noResults">Zadne vysledky</div>
+</div>
+
+<!-- FLASHCARD MODE -->
+<div id="flashcardView">
+  <div class="hero" style="padding-bottom:20px">
+    <div>
+      <div class="hero-title">Uceni<br><em>flashcards</em></div>
+      <div class="hero-sub">// klikni na karticky pro otoceni</div>
+    </div>
+  </div>
+
+  <div style="max-width:820px;margin:0 auto;padding:0 24px">
+    <div class="fc-controls">
+      <select class="fc-select" id="fcCatFilter">
+        <option value="all">Vse kategorie</option>
+      </select>
+      <select class="fc-select" id="fcKnowFilter">
+        <option value="all">Vse otazky</option>
+        <option value="unknown">Jen neznamo</option>
+        <option value="known">Jen znamo</option>
+        <option value="unanswered">Nezodpovezeno</option>
+      </select>
+      <button class="fc-btn" id="fcShuffle">Zamichat</button>
+      <button class="fc-btn" id="fcStatsToggle">Statistiky</button>
+      <span class="fc-counter" id="fcCounter">0 / 0</span>
+    </div>
+  </div>
+
+  <div style="max-width:820px;margin:0 auto;padding:0 24px">
+    <div class="fc-card-wrap" id="fcCardWrap">
+      <div class="fc-card" id="fcCard">
+        <div class="fc-face fc-front">
+          <span class="fc-cat-badge" id="fcCatBadge"></span>
+          <div class="fc-question" id="fcQuestion"></div>
+          <span class="fc-hint">klikni pro odpoved</span>
+        </div>
+        <div class="fc-face fc-back">
+          <span class="fc-cat-badge" id="fcCatBadgeBack"></span>
+          <div class="fc-answer" id="fcAnswer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-actions" id="fcActions">
+      <button class="fc-action fc-dontknow" id="fcDontKnow">Neumim</button>
+      <button class="fc-action fc-skip" id="fcSkipBtn">Dalsi</button>
+      <button class="fc-action fc-know" id="fcKnow">Umim</button>
+    </div>
+
+    <div class="fc-done" id="fcDone">
+      <div class="fc-done-icon">&#10003;</div>
+      <div class="fc-done-text">Vsechny karticky projity!</div>
+      <div class="fc-done-sub">Podivej se na statistiky nebo zamichej znovu.</div>
+    </div>
+
+    <div class="fc-stats" id="fcStats">
+      <div class="fc-stats-title">
+        <span>Statistiky</span>
+        <button class="fc-reset" id="fcReset">Vynulovat statistiky</button>
+      </div>
+      <div id="fcStatsBody"></div>
+      <div class="fc-stat-total" id="fcStatsTotal"></div>
+    </div>
+  </div>
+</div>
+
+<div class="progress"><div class="progress-fill" id="prog"></div></div>
+
+<script>
+const DATA = [
+  {
+    title: "Startovaci skripty, CRON",
+    qa: [
+      ["Co je to meka a tvrda zavislost jednotky a kde je definovana?",
+       ["Tvrda zavislost (Requires=) — pokud zavisla jednotka selze, selze i tato.",
+        "Meka zavislost (Wants=) — pokud zavisla jednotka selze, tato jednotka bezi dal.",
+        "Definuji se v sekci [Unit] konfiguracniho souboru sluzby."]],
+      ["Co je to relativni a absolutni cesta k souboru?",
+       ["Absolutni cesta zacina od korene /, napr. /etc/passwd.",
+        "Relativni cesta je vztazena k aktualnimu adresari, napr. ./soubor.txt"]],
+      ["Co se vypise: ls /mnt && echo A || echo B",
+       ["Pokud /mnt existuje (ls uspeje) → vypise se obsah /mnt a pak A.",
+        "Pokud ls selze → vypise se B."]],
+      ["Co se vypise: if ls /neexistujici_slozka; then echo A; else echo B; fi",
+       ["Chybova hlaska od ls (stderr) a pak B — ls vrati nenulovy exit kod."]],
+      ['Co v prikazove radce znamena ">", ">>" a "2>"?',
+       [">   presmerovani stdout do souboru (prepise)",
+        ">>  presmerovani stdout do souboru (pripise na konec)",
+        "2>  presmerovani stderr do souboru"]],
+      ["Do ktere slozky se umistuji uzivatelem vytvorene jednotky?",
+       ["/etc/systemd/system/"]],
+      ["Jak overite, ze se sluzba bude spoustet po startu?",
+       ["systemctl is-enabled nazev.service"]],
+      ["Jak se da v BASH pouzit vystup jednoho programu jako parametr jineho?",
+       ["Pomoci command substitution: $(prikaz)",
+        "Priklad: cat $(ls /etc/*.conf)"]],
+      ["Jak se resi zavislosti jednotek pro systemd?",
+       ["V sekci [Unit] direktivami Requires=, Wants=, After=, Before=.",
+        "After=/Before= urcuji poradi, Requires=/Wants= urcuji zavislost."]],
+      ["Jak spustite sluzbu jednorazove bez aktivace pri startu?",
+       ["systemctl start nazev.service",
+        "(na rozdil od enable, ktere zapne autostart)"]],
+      ["Jak zjistite v jakem stavu je sluzba?",
+       ["systemctl status nazev.service"]],
+      ["Jak zjistite zdali bude sluzba spustena po startu systemu?",
+       ["systemctl is-enabled nazev.service  →  vrati enabled nebo disabled"]],
+      ["Jak zmenite stav sluzby na disabled?",
+       ["systemctl disable nazev.service"]],
+      ["Jaky je rozdil mezi uzivatelskym a systemovym crontabem?",
+       ["Systemovy (/etc/crontab, /etc/cron.d/) bezi jako root, obsahuje sloupec s uzivatelem.",
+        "Uzivatelsky (crontab -e) je pro konkretniho uzivatele → /var/spool/cron/crontabs/"]],
+      ["K cemu se pouziva znak | (pipe)?",
+       ["Presmeruje stdout jednoho prikazu na stdin druheho.",
+        "Priklad: ls -l | grep \".conf\""]],
+      ["K cemu slouzi /etc/cron.daily a /etc/cron.d?",
+       ["/etc/cron.daily/  skripty se spousteji automaticky jednou denne",
+        "/etc/cron.d/      crontab soubory aplikaci s plnym formatem (vcetne casoveho planu)"]],
+      ["Kde je chyba: for i in \"1 2 3 4\"; do mkdir $i; done",
+       ["Uvozovky zpusobi, ze \"1 2 3 4\" je JEDEN retezec → vznikne jedna slozka.",
+        "Spravne: for i in 1 2 3 4; do mkdir $i; done"]],
+      ["Kolik slozek je v /home/ na linedu.vsb.cz?",
+       ["ls -l /home/ | grep \"^d\" | wc -l",
+        "nebo: find /home/ -maxdepth 1 -type d | wc -l"]],
+      ["Popiste zakladni tri sekce konfiguracniho souboru systemd sluzby.",
+       ["[Unit]    popis, zavislosti (Requires=, After=)",
+        "[Service] typ spusteni, prikaz (ExecStart=), restart",
+        "[Install] pri jakem targetu se aktivuje (WantedBy=multi-user.target)"]],
+      ["Zajistete aktualizaci /tmp/cas.txt kazdou minutu.",
+       ["crontab -e  →  pridat radek:",
+        "* * * * * date > /tmp/cas.txt"]],
+    ]
+  },
+  {
+    title: "Sprava disku, RAID",
+    qa: [
+      ["Co je UUID a jak ho lze zjistit?",
+       ["UUID = jedinecny identifikator diskoveho oddilu.",
+        "blkid",
+        "nebo: ls -l /dev/disk/by-uuid/"]],
+      ["Co je to spare disk a jak se vyuziva?",
+       ["Zalozni disk pripraveny v RAIDu jako nahrada.",
+        "Pri vypadku se automaticky zapoji a spusti rebuild — bez manualniho zasahu."]],
+      ["Co lze zjistit z /proc/mdstat?",
+       ["Stav softwarovych RAID poli — nazev, typ RAIDu, stav disku,",
+        "prubeh obnovy (rebuild/resync) vcetne procent a rychlosti."]],
+      ["Jak rozlisit primarni a rozsireny oddil?",
+       ["fdisk/cfdisk: primarni ma typ \"primary\", rozsireny \"Extended\".",
+        "Cisla 1–4 = primarni/rozsireny; od 5 = logicke oddily."]],
+      ["Jak zkontrolovat stav softwaroveho RAID?",
+       ["cat /proc/mdstat",
+        "nebo podrobneji: mdadm --detail /dev/md0"]],
+      ["Jaka jsou omezeni BIOS bootovani?",
+       ["Pouze MBR → max. 4 primarni oddily, max. velikost disku 2 TB."]],
+      ["Jake informace jsou v MBR?",
+       ["Prvnich 512 bytu disku:",
+        "- bootloader (446 B)",
+        "- tabulka oddilu (64 B, max. 4 zaznamy)",
+        "- podpis 0x55AA (2 B)"]],
+      ["Rozdil mezi /dev/sdb1 a /dev/md1? Co je ve /dev?",
+       ["/dev/sdb1 = fyzicky oddil na 2. SATA disku",
+        "/dev/md1  = softwarove RAID zarizeni (virtualni)",
+        "/dev/ obsahuje soubory reprezentujici vsechna zarizeni systemu."]],
+      ["Rozdil mezi BIOS a UEFI bootovanim?",
+       ["BIOS: starsi, MBR, max. 2 TB, textove rozhrani, pomaly start.",
+        "UEFI: novejsi, GPT, >2 TB, Secure Boot, graficke rozhrani, rychly start."]],
+      ["Jaky FS je v Linuxu nejpouzivanejsi?",
+       ["ext4 — nejpouzivanejsi.",
+        "Dalsi moznosti: xfs, btrfs, zfs, ext3, f2fs."]],
+      ["Jakym parametrem mount pripoji vse z fstab?",
+       ["mount -a"]],
+      ["RAID se po restartu prejmenuje z md0 na md127 — jak to vyresit?",
+       ["mdadm --detail --scan >> /etc/mdadm/mdadm.conf",
+        "update-initramfs -u",
+        "V /etc/fstab mountovat pres UUID (ne nazev md*)."]],
+      ["Jak overit spravnost /etc/fstab?",
+       ["mount -a  (chyba = chybne; ticho = OK)",
+        "nebo: findmnt --verify"]],
+      ["Co je diskovy oddil, primarni a rozsireny?",
+       ["Oddil = logicky oddelena cast disku.",
+        "Primarni: zaznam v MBR, max. 4, bootovatelny.",
+        "Rozsireny: kontejner pro logicke oddily (vice nez 4)."]],
+      ["Princip RAID1.",
+       ["Zrcadleni — data se zapisuji na vsechny disky.",
+        "Prezije vypadek n-1 disku. Cteni rychlejsi, zapis = rychlost 1 disku.",
+        "Kapacita: 1x velikost disku."]],
+      ["Princip RAID5.",
+       ["Data + parita distribuovany po vsech discich.",
+        "Prezije vypadek 1 disku. Min. 3 disky.",
+        "Kapacita: (n-1) x velikost disku."]],
+      ["Princip RAID6.",
+       ["Jako RAID5, ale 2 nezavisle paritni bloky.",
+        "Prezije vypadek 2 disku. Min. 4 disky.",
+        "Kapacita: (n-2) x velikost disku."]],
+      ["Mam 5 disku x 1 TB — jaky RAID a jake parametry?",
+       ["RAID5: 4 TB, prezije vypadek 1 disku",
+        "RAID6: 3 TB, prezije vypadek 2 disku",
+        "Doporuceni: RAID6 nebo RAID5 + 1 spare disk."]],
+    ]
+  },
+  {
+    title: "Uzivatele, skupiny, prava a QUOTY",
+    qa: [
+      ["Co udelat pro zprovozneni diskovych kvot (nejnovejsi verze)?",
+       ["apt install quota",
+        "V /etc/fstab pridat: usrquota,grpquota k oddilu",
+        "mount -o remount /home",
+        "quotacheck -cum /home",
+        "quotaon /home"]],
+      ["Co je primarni skupina uzivatele a jak ji poznam?",
+       ["Skupina prirazena pri vytvoreni uzivatele.",
+        "V /etc/passwd je GID primarni skupiny na 4. pozici.",
+        "Prikaz: id uzivatel  — primarni skupina je jako \"gid=\"."]],
+      ["Co znamena pravo --x pro slozku?",
+       ["Execute (x) = pravo vstupu do slozky (cd) a pristupu k obsahu.",
+        "Bez x nelze do slozky vstoupit ani cist obsah — i kdyby bylo r."]],
+      ["Jak nastavit expiraci hesla?",
+       ["chage -M 90 uzivatel        # heslo vyprsi za 90 dni",
+        "chage -E 2025-12-31 uzivatel  # ucet vyprsi k datu",
+        "chage -l uzivatel            # zobrazi aktualni nastaveni"]],
+      ["Jak zkontrolovat, ze uzivatel ma nastavene kvoty?",
+       ["quota uzivatel",
+        "nebo: repquota /home"]],
+      ["Jak zjistit, jakych skupin je uzivatel soucasti?",
+       ["groups uzivatel",
+        "nebo: id uzivatel"]],
+      ["Jak zkontrolovat funkci S bitu?",
+       ["Nastavit SUID: chmod u+s soubor",
+        "Spustit jako jiny uzivatel → overit whoami nebo ps aux.",
+        "V ls -l se zobrazi 's' misto 'x' u vlastnika."]],
+      ["Jake informace jsou v /etc/shadow?",
+       ["jmeno : hash hesla : datum zmeny : min. interval : max. platnost",
+        ": varovani : neaktivni dny : datum vyprseni uctu"]],
+      ["Jake jsou typy uzivatelskych kvot?",
+       ["Softlimit — varuje, lze docasne prekrocit (grace period)",
+        "Hardlimit — absolutni limit, nelze prekrocit",
+        "Inodes kvota — omezeni poctu souboru",
+        "Block kvota — omezeni velikosti dat"]],
+      ["K cemu se pouziva T bit (sticky bit)?",
+       ["Na slozce: soubory muze mazat pouze jejich vlastnik nebo root.",
+        "I kdyz maji ostatni pravo zapisu do slozky.",
+        "Priklad: /tmp   Nastaveni: chmod +t slozka"]],
+      ["K cemu slouzi /etc/skel?",
+       ["Sablona domovskeho adresare. Pri vytvoreni uzivatele se obsah",
+        "/etc/skel zkopiruje do jeho domovskeho adresare (~/.bashrc, .profile…)"]],
+      ["Kde jsou ulozena hesla uzivatelu?",
+       ["Zahashovana hesla jsou v /etc/shadow (citelny pouze rootem).",
+        "V /etc/passwd je misto hesla pouze 'x'."]],
+      ["Ktere soubory upravuje adduser?",
+       ["/etc/passwd, /etc/shadow, /etc/group, /etc/gshadow",
+        "Take vytvori domovsky adresar ze sablony /etc/skel."]],
+      ["Jak zajistit, aby novi uzivatele meli ~/public_html?",
+       ["mkdir /etc/skel/public_html",
+        "Od ted kazdy novy uzivatel (adduser) bude mit ~/public_html automaticky."]],
+    ]
+  },
+  {
+    title: "Firewall, NAT, konfigurace site",
+    qa: [
+      ["Co je to defaultni politika?",
+       ["Vychozi akce s paketem, pokud neodpovida zadnemu pravidlu.",
+        "Nastaveni: iptables -P INPUT DROP",
+        "Hodnoty: ACCEPT nebo DROP."]],
+      ["Co znamena MASQUERADE?",
+       ["Specialni SNAT — zdrojova IP se nahradi aktualni IP vystupniho rozhrani.",
+        "Pouziti: dynamicka IP (DHCP).",
+        "Priklad: iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE"]],
+      ["Zakladni vlastnosti paketu ve firewallu?",
+       ["zdrojova IP, cilova IP, zdrojovy port, cilovy port,",
+        "protokol (TCP/UDP/ICMP), rozhrani (in/out), stav spojeni"]],
+      ["Jak vypsat aktualni pravidla firewallu?",
+       ["iptables -L -n -v           # tabulka filter",
+        "iptables -t nat -L -n -v    # tabulka nat",
+        "iptables-save               # vse ve formatu pro ulozeni"]],
+      ["Jak zmenit defaultni politiku bez parametru -P?",
+       ["Pridat pravidlo na konec retezce:",
+        "iptables -A INPUT -j DROP",
+        "Politika zustane ACCEPT, ale vsechny nepasujici pakety se zahodi."]],
+      ["Jak vypsat pravidla v tabulce filter?",
+       ["iptables -L -n -v",
+        "nebo s cisly: iptables -L -n -v --line-numbers"]],
+      ["Jake informace obsahuje hlavicka paketu?",
+       ["zdrojova/cilova IP, zdrojovy/cilovy port, protokol,",
+        "TTL, priznaky (SYN/ACK/FIN/RST), kontrolni soucet"]],
+      ["Jake parametry lze pouzit pro popis paketu v iptables?",
+       ["-s zdrojova IP  -d cilova IP  -p protokol",
+        "--sport zdrojovy port  --dport cilovy port",
+        "-i vstupni rozhrani  -o vystupni rozhrani",
+        "-m state --state NEW/ESTABLISHED/RELATED/INVALID"]],
+      ["Rozdil mezi DROP a REJECT?",
+       ["DROP   — paket se tise zahodi, odesilatel nedostane odpoved (timeout).",
+        "REJECT — zahodi + posle odesilateli ICMP chybovou zpravu.",
+        "DROP = stealth, REJECT = uzivatelsky privetivejsi."]],
+      ["Standardni konfiguracni soubor pro sitova rozhrani v Debianu?",
+       ["/etc/network/interfaces"]],
+      ["Ktery parametr v hlavicce zmeni SNAT?",
+       ["Zdrojova IP adresa (source IP).",
+        "SNAT = Source NAT — meni odkud paket prichazi z pohledu prijemce."]],
+      ["Na co si dat pozor po iptables -F?",
+       ["Smaze VSECHNA pravidla, ale defaultni politiky zustanou!",
+        "Pokud je INPUT policy DROP → okamzite ztratite SSH pristup!",
+        "Pred -F nastavit politiky na ACCEPT nebo zajistit fyzicky pristup."]],
+      ["Co je NAT?",
+       ["Network Address Translation = preklad sitovych adres.",
+        "Vice zarizeni v privatni siti sdili jednu verejnou IP.",
+        "SNAT/MASQUERADE = odchozi provoz, DNAT = prichozi (presmerovani portu)."]],
+    ]
+  },
+  {
+    title: "Sluzby OS GNU Linux/Debian",
+    qa: [
+      ["Co upravit pro nejjednodussi funkcni konfiguraci ISC DHCP?",
+       ["V /etc/dhcp/dhcpd.conf definovat subnet:",
+        "subnet 192.168.1.0 netmask 255.255.255.0 {",
+        "  range 192.168.1.100 192.168.1.200;",
+        "  option routers 192.168.1.1; }",
+        "V /etc/default/isc-dhcp-server: INTERFACESv4=\"eth0\"",
+        "systemctl restart isc-dhcp-server"]],
+      ["Co nastavit pro NFS sdileni (server + klient)?",
+       ["Server: apt install nfs-kernel-server",
+        "  /etc/exports: /home 192.168.1.0/24(rw,sync)",
+        "  exportfs -a  →  systemctl start nfs-kernel-server",
+        "Klient: apt install nfs-common",
+        "  mount server:/home /mnt  (nebo pres /etc/fstab)"]],
+      ["Co udelat, aby Apache2 povolil HTTPS?",
+       ["a2enmod ssl",
+        "a2ensite default-ssl",
+        "Mit platny certifikat (nebo self-signed).",
+        "systemctl restart apache2  +  port 443 otevreny ve firewallu"]],
+      ["Co znamena LAMP?",
+       ["Linux — OS",
+        "Apache — webovy server",
+        "MySQL/MariaDB — databaze",
+        "PHP — skriptovaci jazyk"]],
+      ["Co je autoritativni rezim DHCP serveru?",
+       ["Direktiva authoritative; v dhcpd.conf.",
+        "Pokud klient zada IP mimo podsit → server posle DHCPNAK",
+        "a donuti klienta pozadat o novou adresu. Bez toho server ignoruje."]],
+      ["Architektura konfigurace Apache2?",
+       ["/etc/apache2/apache2.conf    — hlavni konfig",
+        "/etc/apache2/ports.conf      — porty (Listen 80/443)",
+        "sites-available/enabled/     — virtual hosty (symlinky)",
+        "mods-available/enabled/      — moduly (symlinky)",
+        "conf-available/enabled/      — doplnkove konfigurace",
+        "Aktivace: a2ensite, a2enmod, a2enconf"]],
+      ["Jak otestovat konfiguraci ISC DHCP serveru?",
+       ["dhcpd -t -cf /etc/dhcp/dhcpd.conf",
+        "Zadny vystup = OK, chyba = chybne."]],
+      ["Jak je zabezpecen NFS?",
+       ["Slabe nativni zabezpeceni — spolaha na IP a UID/GID.",
+        "Zakladni: omezeni v /etc/exports (IP/sit), volby ro, root_squash.",
+        "Silnejsi: NFS pres Kerberos (sec=krb5) + firewall."]],
+      ["Jak zkontrolovat exporty NFS?",
+       ["Na serveru: exportfs -v",
+        "Na klientovi: showmount -e server"]],
+      ["Jak zkontrolovat aktivni moduly Apache2?",
+       ["apache2ctl -M",
+        "nebo: apachectl -M"]],
+      ["Efekt modulu userdir v Apache2?",
+       ["Umoznuje uzivatelum publikovat stranky z ~/public_html.",
+        "Po: a2enmod userdir  →  dostupne na http://server/~jmeno"]],
+      ["Utility pro konfiguraci Apache2 — co delaji?",
+       ["a2ensite / a2dissite  — aktivuje/deaktivuje virtual host (symlink)",
+        "a2enmod / a2dismod    — aktivuje/deaktivuje modul (symlink)",
+        "a2enconf / a2disconf  — aktivuje/deaktivuje doplnkovy konfig",
+        "Priklad: a2ensite mujweb.conf && systemctl reload apache2"]],
+      ["Zakladni konfigurace ISC DHCP — kde jsou soubory?",
+       ["/etc/dhcp/dhcpd.conf              — hlavni konfig",
+        "/etc/default/isc-dhcp-server       — nastaveni rozhrani",
+        "/var/lib/dhcp/dhcpd.leases         — pridelene adresy",
+        "Klicove direktivy: default-lease-time, max-lease-time, subnet, range"]],
+      ["Proc se ISC DHCP po instalaci nespusti?",
+       ["INTERFACESv4 je prazdne v /etc/default/isc-dhcp-server",
+        "a/nebo v dhcpd.conf chybi subnet odpovidajici rozhrani serveru.",
+        "Server odmitne start bez platne konfigurace."]],
+    ]
+  }
+];
+const CODE_PREFIXES = ["/","apt","systemctl","mount","iptables","mdadm","crontab",
+  "dhcpd","a2en","a2dis","blkid","quota","chage","exportfs","showmount","apache",
+  "find","ls","cat","*","subnet","range","option","default","update","quotacheck",
+  "quotaon","INTERFACESv4","WantedBy","[Unit","[Service","[Install","Requires",
+  "Wants","After","chmod","mkdir","groups","id","repquota","-s ","-d ","-p ",
+  "--sport","--dport","-i ","-o ","  /","  range","  option"];
+
+function isCode(l) {
+  const s = l.trim();
+  if (!s) return false;
+  return CODE_PREFIXES.some(p => s.startsWith(p)) ||
+    (s.startsWith("-") && s[1] === " ") ||
+    (s.includes("=") && !s.includes(" ")) ||
+    /^\w+:\/\//.test(s) || s.startsWith("* * * *");
+}
+
+function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+// ═══════════════════════════════════════
+// LIST MODE
+// ═══════════════════════════════════════
+const main = document.getElementById("main");
+let totalQ = 0;
+
+DATA.forEach((cat, ci) => {
+  totalQ += cat.qa.length;
+  const sec = document.createElement("section");
+  sec.className = `cat-section cat-${ci}`;
+  sec.dataset.cat = ci;
+  sec.innerHTML = `<div class="cat-label">
+    <div class="cat-pip"></div>
+    <span class="cat-name">${cat.title}</span>
+    <span class="cat-cnt">${cat.qa.length} otazek</span>
+  </div>`;
+
+  cat.qa.forEach(([q, lines], qi) => {
+    const card = document.createElement("div");
+    card.className = `card cat-${ci}`;
+    card.dataset.q = q.toLowerCase();
+    card.dataset.a = lines.join(" ").toLowerCase();
+
+    const ansHtml = lines.map(l => l.trim()
+      ? isCode(l)
+        ? `<code class="a-code">${esc(l.trim())}</code>`
+        : `<p class="a-text">${esc(l)}</p>`
+      : ""
+    ).join("");
+
+    card.innerHTML = `
+      <div class="q-row">
+        <span class="q-num">Q${qi+1}</span>
+        <span class="q-txt">${esc(q)}</span>
+        <span class="q-chevron">&#9654;</span>
+      </div>
+      <div class="a-panel"><div class="a-inner">${ansHtml}</div></div>`;
+
+    card.querySelector(".q-row").addEventListener("click", () => card.classList.toggle("open"));
+    sec.appendChild(card);
+  });
+
+  main.appendChild(sec);
+});
+
+document.getElementById("totalQ").textContent = totalQ;
+
+// Search
+document.getElementById("search").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase().trim();
+  let any = false;
+  document.querySelectorAll(".card").forEach(c => {
+    const show = !q || c.dataset.q.includes(q) || c.dataset.a.includes(q);
+    c.classList.toggle("hidden", !show);
+    if (show) { any = true; if (q) c.classList.add("open"); }
+  });
+  document.querySelectorAll(".cat-section").forEach(s => {
+    s.style.display = [...s.querySelectorAll(".card")].some(c => !c.classList.contains("hidden")) ? "" : "none";
+  });
+  document.getElementById("noResults").style.display = any ? "none" : "block";
+});
+
+// Tabs
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest(".tab"); if (!btn) return;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  const cat = btn.dataset.cat;
+  document.querySelectorAll(".cat-section").forEach(s => {
+    s.style.display = (cat === "all" || s.dataset.cat === cat) ? "" : "none";
+  });
+});
+
+// Progress
+window.addEventListener("scroll", () => {
+  const h = document.documentElement;
+  document.getElementById("prog").style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%";
+});
+
+// ═══════════════════════════════════════
+// MODE SWITCHING
+// ═══════════════════════════════════════
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const mode = btn.dataset.mode;
+    document.getElementById("listView").style.display = mode === "list" ? "block" : "none";
+    document.getElementById("flashcardView").style.display = mode === "flash" ? "block" : "none";
+    if (mode === "flash") {
+      initFlashcards();
+    }
+  });
+});
+
+// ═══════════════════════════════════════
+// FLASHCARD MODE
+// ═══════════════════════════════════════
+const STORAGE_KEY = "sos-flashcard-stats";
+
+function loadStats() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveStats(stats) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+}
+
+function getCardKey(catIdx, qIdx) {
+  return `${catIdx}-${qIdx}`;
+}
+
+// Build flat list of all questions
+let allCards = [];
+DATA.forEach((cat, ci) => {
+  cat.qa.forEach(([q, lines], qi) => {
+    allCards.push({ catIdx: ci, qIdx: qi, question: q, answer: lines, catTitle: cat.title });
+  });
+});
+
+// Populate category filter
+const fcCatFilter = document.getElementById("fcCatFilter");
+DATA.forEach((cat, ci) => {
+  const opt = document.createElement("option");
+  opt.value = ci;
+  opt.textContent = cat.title;
+  fcCatFilter.appendChild(opt);
+});
+
+let fcDeck = [];
+let fcCurrent = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function filterDeck() {
+  const stats = loadStats();
+  const catVal = fcCatFilter.value;
+  const knowVal = document.getElementById("fcKnowFilter").value;
+
+  let filtered = allCards.filter(c => catVal === "all" || c.catIdx == catVal);
+
+  if (knowVal === "known") {
+    filtered = filtered.filter(c => stats[getCardKey(c.catIdx, c.qIdx)] === "know");
+  } else if (knowVal === "unknown") {
+    filtered = filtered.filter(c => stats[getCardKey(c.catIdx, c.qIdx)] === "dontknow");
+  } else if (knowVal === "unanswered") {
+    filtered = filtered.filter(c => !stats[getCardKey(c.catIdx, c.qIdx)]);
+  }
+
+  return filtered;
+}
+
+function initFlashcards() {
+  fcDeck = shuffle(filterDeck());
+  fcCurrent = 0;
+  showCurrentCard();
+  renderStats();
+}
+
+function showCurrentCard() {
+  const card = document.getElementById("fcCard");
+  const wrap = document.getElementById("fcCardWrap");
+  const actions = document.getElementById("fcActions");
+  const done = document.getElementById("fcDone");
+  const counter = document.getElementById("fcCounter");
+
+  card.classList.remove("flipped");
+
+  if (fcCurrent >= fcDeck.length) {
+    wrap.style.display = "none";
+    actions.style.display = "none";
+    done.classList.add("visible");
+    counter.textContent = `${fcDeck.length} / ${fcDeck.length}`;
+    renderStats();
+    return;
+  }
+
+  wrap.style.display = "";
+  actions.style.display = "";
+  done.classList.remove("visible");
+
+  const item = fcDeck[fcCurrent];
+  counter.textContent = `${fcCurrent + 1} / ${fcDeck.length}`;
+
+  document.getElementById("fcQuestion").textContent = item.question;
+
+  const catBadgeClass = `fc-cat-badge fc-cat-${item.catIdx}`;
+  const catText = item.catTitle;
+  document.getElementById("fcCatBadge").className = catBadgeClass;
+  document.getElementById("fcCatBadge").textContent = catText;
+  document.getElementById("fcCatBadgeBack").className = catBadgeClass;
+  document.getElementById("fcCatBadgeBack").textContent = catText;
+
+  const ansEl = document.getElementById("fcAnswer");
+  ansEl.innerHTML = item.answer.map(l => l.trim()
+    ? isCode(l)
+      ? `<code class="a-code cat-${item.catIdx}">${esc(l.trim())}</code>`
+      : `<p class="a-text">${esc(l)}</p>`
+    : ""
+  ).join("");
+
+  // Adjust min-height for back face based on content
+  setTimeout(() => {
+    const frontH = document.querySelector(".fc-front").scrollHeight;
+    const backH = document.querySelector(".fc-back").scrollHeight;
+    const h = Math.max(frontH, backH, 280);
+    wrap.style.minHeight = h + "px";
+    document.querySelectorAll(".fc-face").forEach(f => f.style.minHeight = h + "px");
+  }, 10);
+}
+
+// Flip card
+document.getElementById("fcCard").addEventListener("click", () => {
+  document.getElementById("fcCard").classList.toggle("flipped");
+});
+
+// Know / Don't know
+document.getElementById("fcKnow").addEventListener("click", () => {
+  if (fcCurrent >= fcDeck.length) return;
+  const item = fcDeck[fcCurrent];
+  const stats = loadStats();
+  stats[getCardKey(item.catIdx, item.qIdx)] = "know";
+  saveStats(stats);
+  fcCurrent++;
+  showCurrentCard();
+  renderStats();
+});
+
+document.getElementById("fcDontKnow").addEventListener("click", () => {
+  if (fcCurrent >= fcDeck.length) return;
+  const item = fcDeck[fcCurrent];
+  const stats = loadStats();
+  stats[getCardKey(item.catIdx, item.qIdx)] = "dontknow";
+  saveStats(stats);
+  fcCurrent++;
+  showCurrentCard();
+  renderStats();
+});
+
+document.getElementById("fcSkipBtn").addEventListener("click", () => {
+  if (fcCurrent >= fcDeck.length) return;
+  fcCurrent++;
+  showCurrentCard();
+});
+
+// Shuffle
+document.getElementById("fcShuffle").addEventListener("click", () => {
+  initFlashcards();
+});
+
+// Filters
+fcCatFilter.addEventListener("change", () => initFlashcards());
+document.getElementById("fcKnowFilter").addEventListener("change", () => initFlashcards());
+
+// Stats toggle
+document.getElementById("fcStatsToggle").addEventListener("click", () => {
+  const el = document.getElementById("fcStats");
+  el.classList.toggle("visible");
+  if (el.classList.contains("visible")) renderStats();
+});
+
+// Reset
+document.getElementById("fcReset").addEventListener("click", () => {
+  if (confirm("Opravdu vynulovat vsechny statistiky?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderStats();
+    initFlashcards();
+  }
+});
+
+function renderStats() {
+  const stats = loadStats();
+  const body = document.getElementById("fcStatsBody");
+  const totalEl = document.getElementById("fcStatsTotal");
+
+  let totalKnow = 0, totalDont = 0, totalAll = 0;
+
+  const colors = ["var(--c0)","var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
+
+  let html = "";
+  DATA.forEach((cat, ci) => {
+    const count = cat.qa.length;
+    let know = 0, dont = 0;
+    cat.qa.forEach((_, qi) => {
+      const s = stats[getCardKey(ci, qi)];
+      if (s === "know") know++;
+      else if (s === "dontknow") dont++;
+    });
+    totalKnow += know;
+    totalDont += dont;
+    totalAll += count;
+    const knowPct = count ? (know / count * 100) : 0;
+    const dontPct = count ? (dont / count * 100) : 0;
+
+    html += `<div class="fc-stat-row">
+      <span class="fc-stat-name" style="color:${colors[ci]}">${cat.title}</span>
+      <div class="fc-stat-bar">
+        <div class="fc-stat-bar-know" style="width:${knowPct}%"></div>
+        <div class="fc-stat-bar-dont" style="width:${dontPct}%"></div>
+      </div>
+      <span class="fc-stat-nums">${know} / ${dont} / ${count}</span>
+    </div>`;
+  });
+
+  body.innerHTML = html;
+
+  const unanswered = totalAll - totalKnow - totalDont;
+  totalEl.innerHTML = `
+    <div class="fc-stat-total-item">
+      <div class="fc-stat-total-num green">${totalKnow}</div>
+      <div class="fc-stat-total-lbl">umim</div>
+    </div>
+    <div class="fc-stat-total-item">
+      <div class="fc-stat-total-num red">${totalDont}</div>
+      <div class="fc-stat-total-lbl">neumim</div>
+    </div>
+    <div class="fc-stat-total-item">
+      <div class="fc-stat-total-num muted">${unanswered}</div>
+      <div class="fc-stat-total-lbl">nezodpovezeno</div>
+    </div>
+    <div class="fc-stat-total-item">
+      <div class="fc-stat-total-num" style="background:linear-gradient(135deg,var(--c3),var(--c2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${totalAll}</div>
+      <div class="fc-stat-total-lbl">celkem</div>
+    </div>`;
+}
+
+// Keyboard shortcuts for flashcard mode
+document.addEventListener("keydown", e => {
+  if (document.getElementById("flashcardView").style.display === "none") return;
+  if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("fcCard").classList.toggle("flipped");
+  } else if (e.key === "ArrowRight" || e.key === "l") {
+    document.getElementById("fcKnow").click();
+  } else if (e.key === "ArrowLeft" || e.key === "h") {
+    document.getElementById("fcDontKnow").click();
+  } else if (e.key === "ArrowDown" || e.key === "j") {
+    document.getElementById("fcSkipBtn").click();
+  }
+});
+</script>
+</body>
+</html>
